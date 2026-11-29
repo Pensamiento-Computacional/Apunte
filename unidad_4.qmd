@@ -738,7 +738,7 @@ Luego, usar esa función como *key* para ordenar la siguiente lista: `["Año", "
 \
 
 ### Map
-La función `map` aplica una función a cada uno de los elementos de una secuencia, y devuelve una nueva secuencia con los resultados.
+La función `map` aplica una función a cada uno de los elementos de una secuencia, y devuelve un elemento *iterable* con los resultados.
 
 ```{python}
 def obtener_cuadrado(x):
@@ -755,10 +755,10 @@ La sintaxis es:
 map(<funcion>, <secuencia>)
 ```
 
-La función `map` devuelve un objeto de tipo `map`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `map` es iterable, por lo que podríamos recorrerlo con un ciclo `for`:
+La función `map` devuelve un objeto de tipo `map`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `map` es iterable: a fines prácticos, lo podemos recorrer con un ciclo `for` como lo haríamos con cualquier lista. A diferencia de una lista, se puede recorrer una sola vez.
 
 ```{python}
-for n in lista_cuadrados:
+for n in map(obtener_cuadrado, lista):
   print(n)
 ```
 
@@ -767,7 +767,7 @@ Las funciones a pasar como parámetro a `map` devuelven *valores transformados* 
 :::
 
 ### Filter
-La función `filter` aplica una función a cada uno de los elementos de una secuencia, y devuelve una nueva secuencia con los elementos para los cuales la función devuelve `True`.
+La función `filter` aplica una función a cada uno de los elementos de una secuencia, y devuelve un elemento *iterable* con los elementos para los cuales la función devuelve `True`.
 
 ```{python}
 def es_par(x):
@@ -784,10 +784,10 @@ La sintaxis es:
 filter(<funcion>, <secuencia>)
 ```
 
-La función `filter` devuelve un objeto de tipo `filter`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `filter` es iterable, por lo que podríamos recorrerlo con un ciclo `for`:
+La función `filter` devuelve un objeto de tipo `filter`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `filter` es iterable: a fines prácticos, lo podemos recorrer con un ciclo `for` como lo haríamos con cualquier lista. A diferencia de una lista, se puede recorrer una sola vez.
 
 ```{python}
-for n in lista_pares:
+for n in filter(es_par, lista):
   print(n)
 ```
 
