@@ -332,7 +332,7 @@ print(linea)
 ```
 
 ``` bash
-Total de palabras: 12
+Total de palabras: 13
 ```
 
 En el ejemplo anterior hay al menos dos cosas que vale la pena remarcar: el uso de la función ```split()```[^1] nos permite separar el texto en una lista de palabras; por otro lado también utilizamos la función ```strip()```[^2], esto remueve el caracter de nueva línea ```\n```.
