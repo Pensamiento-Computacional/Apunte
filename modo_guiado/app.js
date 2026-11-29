@@ -446,6 +446,9 @@ function vistaIngreso() {
   return crear("main", { class: "pantalla-ingreso" }, [botonTema("ingreso-tema"), formulario]);
 }
 
+const barraConPorcentaje = (porcentaje) =>
+  crear("div", { class: "progreso-fila" }, [barraProgreso(porcentaje), crear("span", { class: "progreso-porcentaje" }, `${porcentaje}%`)]);
+
 function barraProgreso(porcentaje) {
   return crear("div", { class: "progreso", role: "progressbar", "aria-valuenow": porcentaje, "aria-valuemin": 0, "aria-valuemax": 100 }, [
     crear("div", { style: `width: ${porcentaje}%` }),
@@ -473,7 +476,7 @@ function vistaInicio() {
     return crear("article", { class: `tarjeta-unidad${abierta ? "" : " cerrada"}` }, [
       crear("span", { class: "unidad-numero" }, `Unidad ${unidad.numero}`),
       crear("h2", {}, unidad.titulo),
-      barraProgreso(porcentaje),
+      barraConPorcentaje(porcentaje),
       crear("p", { class: "nota" }, unidadTerminada(progreso, unidad) ? "Completa ✓" : `${hechos} de ${obligatorios.length} pasos`),
       crear("div", { class: "tarjeta-acciones" }, [
         abierta
@@ -518,10 +521,7 @@ function riel(unidad, pasoActual) {
     crear("div", { class: "riel-encabezado" }, [
       crear("a", { class: "riel-volver", href: "#/" }, "← Inicio"),
       crear("p", { class: "riel-unidad" }, `Unidad ${unidad.numero}`),
-      crear("div", { class: "riel-progreso" }, [
-        barraProgreso(porcentaje),
-        crear("span", { class: "riel-porcentaje" }, `${porcentaje}%`),
-      ]),
+      barraConPorcentaje(porcentaje),
     ]),
     crear("div", { class: "riel-pasos" }, [crear(
       "ol",
