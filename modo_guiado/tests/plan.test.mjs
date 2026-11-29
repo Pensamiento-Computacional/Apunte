@@ -104,6 +104,14 @@ test("cada sección del plan existe en los .qmd", () => {
   }
 });
 
+test("el texto de cierre de cada paso de ejercicios existe en el apunte", () => {
+  for (const unidad of PLAN.unidades) {
+    for (const paso of unidad.pasos.filter((p) => p.cierre)) {
+      assert.doesNotThrow(() => extraerSeccion(leer(unidad.fuente), paso.cierre.id, paso.cierre), `${unidad.id}/${paso.id}`);
+    }
+  }
+});
+
 test("textoUnidades nombra el rango de unidades", () => {
   const u = (numero) => ({ numero });
   assert.equal(textoUnidades([u(1)]), "Unidad 1");

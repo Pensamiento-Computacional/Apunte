@@ -95,6 +95,9 @@ function markdownAHtml(markdown) {
     if (destino) enlace.href = ruta(destino.unidad, destino.paso);
     else enlace.replaceWith(...enlace.childNodes);
   }
+  for (const enlace of contenedor.querySelectorAll('a[href*=".qmd"]')) {
+    enlace.href = new URL(enlace.getAttribute("href").replace(".qmd", ".html"), SITIO).href;
+  }
   for (const enlace of contenedor.querySelectorAll('a[href^="http"]')) {
     enlace.target = "_blank";
     enlace.rel = "noopener";
@@ -660,7 +663,10 @@ function vistaChequeo(unidad, paso, indice) {
   return [...preguntas, final];
 }
 
-function vistaEjercicios(unidad, paso, indice) {
+async function vistaEjercicios(unidad, paso, indice) {
+  const cierre = paso.cierre
+    ? markdownAHtml(prepararMarkdown(extraerSeccion(await leerFuente(unidad.fuente), paso.cierre.id, paso.cierre)))
+    : null;
   return [
     crear("div", { class: "consigna" }, [
       crear("p", {}, paso.consigna),
@@ -670,6 +676,7 @@ function vistaEjercicios(unidad, paso, indice) {
         "Abrir la guía ↗"
       ),
     ]),
+    cierre,
     accionSeguir(unidad, paso, indice, estaCompleto(progreso, unidad, paso) ? "Siguiente →" : "Ya resolví los ejercicios →"),
   ];
 }

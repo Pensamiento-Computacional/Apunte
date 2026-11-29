@@ -98,13 +98,15 @@ export const SITIO = "https://pensamientocomputacional.dev.ar/";
 
 // Los ejercicios se resuelven fuera de esta página: el paso sólo indica cuáles
 // y enlaza a la sección de la guía en el sitio.
-const ejercicios = (id, titulo, consigna, guia, seccion) => ({
+// cierre: texto del apunte que se muestra debajo de la consigna ({ id, desde }).
+const ejercicios = (id, titulo, consigna, guia, seccion, cierre = null) => ({
   id,
   tipo: TIPO_PASO.EJERCICIOS,
   titulo,
   consigna,
   guia,
   seccion,
+  ...(cierre && { cierre }),
 });
 
 // Los enlaces internos del apunte (#ciclo-for) nombran una sección; acá se busca el paso que la muestra.

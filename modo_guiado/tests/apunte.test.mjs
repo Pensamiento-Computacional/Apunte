@@ -87,6 +87,29 @@ test("extraerSeccion falla con un id inexistente", () => {
   assert.throws(() => extraerSeccion(QMD, "no-existe"), /no-existe/);
 });
 
+const CIERRE = `## Bonus
+
+Contenido del bonus.
+
+<hr>
+
+Con esto finalizamos.
+
+¡Éxitos!
+`;
+
+test("extraerSeccion con hasta deja afuera la marca y la línea que la separa", () => {
+  assert.equal(extraerSeccion(CIERRE, "bonus", { hasta: "Con esto finalizamos" }), "## Bonus\n\nContenido del bonus.");
+});
+
+test("extraerSeccion con desde devuelve sólo el texto desde la marca", () => {
+  assert.equal(extraerSeccion(CIERRE, "bonus", { desde: "Con esto finalizamos" }), "Con esto finalizamos.\n\n¡Éxitos!");
+});
+
+test("extraerSeccion falla si la marca no está en la sección", () => {
+  assert.throws(() => extraerSeccion(CIERRE, "bonus", { desde: "No está" }), /No está/);
+});
+
 test("prepararMarkdown convierte callouts y marca el código ejecutable", () => {
   const md = prepararMarkdown(":::{.callout-tip}\n### Ojo\nTexto\n:::\n\n```{python}\nx = 1\n```\n\n```{txt}\nsalida\n```");
   assert.ok(md.includes('<div class="callout callout-tip">'));

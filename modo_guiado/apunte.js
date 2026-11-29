@@ -77,7 +77,19 @@ function rangoSeccion(texto, id, soloIntro) {
 }
 
 // Devuelve el markdown de una sección con su título llevado a nivel 2.
-export function extraerSeccion(texto, id, { soloIntro = false } = {}) {
+// hasta: deja afuera el texto desde esa marca (y la línea <hr> que la separa del resto).
+// desde: devuelve sólo el texto desde esa marca, sin el título.
+export function extraerSeccion(texto, id, { soloIntro = false, hasta = null, desde = null } = {}) {
+  const seccion = seccionCompleta(texto, id, soloIntro);
+  const marca = hasta ?? desde;
+  if (marca === null) return seccion;
+  const posicion = seccion.indexOf(marca);
+  if (posicion === -1) throw new Error(`La sección "${id}" no tiene el texto "${marca}"`);
+  if (desde !== null) return seccion.slice(posicion).trim();
+  return seccion.slice(0, posicion).trim().replace(/\n<hr>$/, "").trim();
+}
+
+function seccionCompleta(texto, id, soloIntro) {
   const { lineas, actual, fin } = rangoSeccion(texto, id, soloIntro);
   const desplazamiento = 2 - actual.nivel;
   let enCodigo = false;
