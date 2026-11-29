@@ -477,7 +477,9 @@ function vistaInicio() {
       crear("span", { class: "unidad-numero" }, `Unidad ${unidad.numero}`),
       crear("h2", {}, unidad.titulo),
       barraConPorcentaje(porcentaje),
-      crear("p", { class: "nota" }, unidadTerminada(progreso, unidad) ? "Completa ✓" : `${hechos} de ${obligatorios.length} pasos`),
+      unidadTerminada(progreso, unidad)
+        ? crear("p", { class: "nota unidad-completa" }, "Completa ✓")
+        : crear("p", { class: "nota" }, `${hechos} de ${obligatorios.length} pasos`),
       crear("div", { class: "tarjeta-acciones" }, [
         abierta
           ? crear("a", { class: "boton", href: ruta(unidad) }, porcentaje === 0 ? "Empezar" : "Entrar")

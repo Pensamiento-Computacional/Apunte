@@ -448,6 +448,11 @@ summary:focus-visible,
   }
 }
 
+.tarjeta-unidad .unidad-completa {
+  color: var(--bien);
+  font-weight: 700;
+}
+
 .tarjeta-unidad.cerrada {
   opacity: 0.65;
 }
