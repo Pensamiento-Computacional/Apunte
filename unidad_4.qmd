@@ -1040,8 +1040,8 @@ También se puede usar un diccionario para tener una agenda de contactos, donde 
 :::{.callout-note collapse="true"}
 ### Hashmaps: Dato interesante
 Los diccionarios de Python son implementados usando una estructura de datos llamada *hashmap*.\
-Para cada clave, se le calcula un valor numérico llamado *hash*, que es el que se usa para acceder al valor asociado a esa clave.\
-Cuando se recibe una clave, se le calcula su *hash* y se busca en el diccionario el valor asociado a ese *hash*.\
+Para cada clave, se le calcula un valor numérico llamado *hash*, que indica en qué lugar del diccionario se guarda su valor.\
+Cuando se recibe una clave, se le calcula su *hash* para saber dónde buscar, sin tener que recorrer todo el diccionario.\
 :::
 
 ### Operaciones de los Diccionarios
