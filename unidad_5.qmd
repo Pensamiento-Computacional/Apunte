@@ -152,13 +152,13 @@ Veamos ejemplos de los casos más comunes
 > **Ejemplo Write (w)**
 
 ``` python
+líneas = []
+for x in range(5):
+  líneas.append(f"línea número {x} \n")
+
 ruta_archivo_nuevo = "alumnos_nuevo.txt"
 archivo = open(ruta_archivo_nuevo, 'w')
-
-for x in range(5):
-  # hacer algo con la línea
-  archivo.write(f"línea número {x} \n")
-
+archivo.writelines(líneas)
 archivo.close()
 ``` 
 
