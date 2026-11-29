@@ -352,7 +352,11 @@ En esta unidad nos enfocamos en archivos de texto plano (`.txt`). Aprender a man
 necesite, se lo debe cerrar.
 - Las instrucciones más básicas para manejar un archivo son leer y escribir.
 - Los archivos sirven para intercambiar información entre diversos programas o entre programas y humanos.
-- Los archivos de texto se pueden procesar línea por línea o leyendo la totalidad del archivo y guardándolo en memoria. La elección entre una opción o la otra dependerá del tamaño del archivo. Si el archivo es muy grande, no suele ser eficiente guardarlo en memoria, porque el uso de recursos es muy grande. Otra limitación es la cantidad de veces que abrimos o cerramos el archivo, ya que queremos que sea la menor posible. El manejo de archivos requiere analizar cada caso particular y decidir la forma en la cual interactuaremos con el mismo.
+- Los archivos de texto se pueden procesar línea por línea o leyendo la totalidad del archivo y guardándolo en memoria. La elección depende del tamaño del archivo: si es muy grande, cargarlo entero ocupa demasiada memoria y conviene leerlo línea por línea.
+- Un archivo debe quedar abierto el menor tiempo posible, porque mientras está abierto otros programas pueden encontrarlo bloqueado, vacío o a medio escribir. Por eso, cuando el volumen lo permite, preparamos el contenido antes de abrir el archivo para escribir.
+- No abrimos y cerramos un archivo una vez por cada línea: lo abrimos una vez, hacemos todo lo que necesitamos y lo cerramos.
+- La forma recomendada de abrir archivos es con `with`, que los cierra aunque ocurra un error.
+- El manejo de archivos requiere analizar cada caso particular y decidir la forma en la cual interactuaremos con el mismo.
 
 ## Colab y Archivos
 Para usar y crear archivos en Colab, se debe ingresar al último item del menú derecho, que tiene forma de carpeta.
