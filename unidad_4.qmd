@@ -1067,7 +1067,7 @@ Cuando se recibe una clave, se le calcula su *hash* para saber dónde buscar, si
 | `d.items()` | Devuelve un iterable de tuplas con los pares clave-valor del diccionario `d` |
 | `d.copy()` | Devuelve una copia del diccionario `d` |
 | `d.pop(k)` | Elimina la clave `k` y su valor asociado del diccionario `d`, y devuelve el valor asociado |
-| `d.get(k, v)` | Devuelve el valor asociado a la clave `k` si la clave existe, o el valor `v` en caso contrario |
+| `d.get(k, v)` | Devuelve el valor asociado a la clave `k` si la clave existe, o el valor `v` en caso contrario. Si no se lo aclara, `v` por defecto es `None` |
 
 :::{.callout-note}
 Existen más métodos de diccionarios, pero estos son los más utilizados y los que vamos a ver en la materia. Recomendamos que pruebes cada uno de ellos con los diccionarios que vimos en este capítulo.
