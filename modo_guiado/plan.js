@@ -3,6 +3,9 @@ import { TIPO_PASO } from "./progreso.js";
 // extra admite:
 // bloquesFijos: bloques que son notación o no corren; se muestran fijos.
 // imagenesComoCodigo: imágenes del apunte que se reemplazan por código ejecutable.
+// bloquesReemplazados: bloques del apunte que en el modo guiado empiezan con otro código.
+export const codigoInicial = (paso, fuente) => paso.bloquesReemplazados?.[fuente] ?? fuente;
+
 const lectura = (id, titulo, secciones, extra = {}) => ({
   id,
   tipo: TIPO_PASO.LECTURA,

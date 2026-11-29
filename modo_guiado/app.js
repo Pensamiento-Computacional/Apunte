@@ -1,7 +1,7 @@
 import { crearAlmacenamientoLocal } from "./almacenamiento.js";
 import { extraerSeccion, prepararMarkdown, protegerFormulas } from "./apunte.js";
 import { indiceQueDefine, nombreNoDefinido } from "./pistas.js";
-import { PLAN, SITIO, pasoDeSeccion, textoUnidades } from "./plan.js";
+import { PLAN, SITIO, codigoInicial, pasoDeSeccion, textoUnidades } from "./plan.js";
 import {
   TIPO_PASO,
   clavePaso,
@@ -493,7 +493,7 @@ async function vistaLectura(unidad, paso, indice) {
     contenido.querySelectorAll("pre > code.language-python-ejecutable").forEach((codigo, numero) => {
       const fuente = codigo.textContent.replace(/\n$/, "");
       if (paso.bloquesFijos?.includes(fuente)) return;
-      codigo.parentElement.replaceWith(celda(fuente, `${seccion.id}#${numero}`));
+      codigo.parentElement.replaceWith(celda(codigoInicial(paso, fuente), `${seccion.id}#${numero}`));
     });
     for (const [imagen, codigo] of Object.entries(paso.imagenesComoCodigo ?? {})) {
       const destino = new URL(imagen, RAIZ_REPO).href;

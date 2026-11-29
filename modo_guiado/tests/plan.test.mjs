@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { encabezados, extraerSeccion } from "../apunte.js";
-import { PLAN, pasoDeSeccion, textoUnidades } from "../plan.js";
+import { PLAN, codigoInicial, pasoDeSeccion, textoUnidades } from "../plan.js";
 import { TIPO_PASO } from "../progreso.js";
 
 const raizRepo = fileURLToPath(new URL("../../", import.meta.url));
@@ -46,6 +46,9 @@ test("cada paso tiene un tipo conocido y datos válidos", () => {
         const bloques = bloquesDeCodigo(markdown);
         for (const bloque of paso.bloquesFijos ?? []) {
           assert.ok(bloques.includes(bloque), `${contexto}: no existe el bloque ${bloque}`);
+        }
+        for (const bloque of Object.keys(paso.bloquesReemplazados ?? {})) {
+          assert.ok(bloques.includes(bloque), `${contexto}: no existe el bloque a reemplazar ${bloque}`);
         }
         for (const imagen of Object.keys(paso.imagenesComoCodigo ?? {})) {
           assert.ok(markdown.includes(imagen), `${contexto}: no existe la imagen ${imagen}`);
@@ -116,4 +119,11 @@ test("cada enlace interno del apunte lleva a un paso del plan", () => {
       assert.ok(pasoDeSeccion(PLAN, id), `${unidad.fuente}: el enlace #${id} no lleva a ningún paso`);
     }
   }
+});
+
+test("codigoInicial reemplaza sólo los bloques marcados en el paso", () => {
+  const paso = { bloquesReemplazados: { "x = 1": "x = 1\nprint(x)" } };
+  assert.equal(codigoInicial(paso, "x = 1"), "x = 1\nprint(x)");
+  assert.equal(codigoInicial(paso, "y = 2"), "y = 2");
+  assert.equal(codigoInicial({}, "y = 2"), "y = 2");
 });

@@ -11,7 +11,7 @@ Abierta como archivo no funciona, porque necesita leer los `.qmd`.
 
 ## Cómo está armado
 
-1. `plan.js`: los pasos de cada unidad. Las lecturas apuntan a secciones de `unidad_N.qmd`; los pasos de ejercicios, a la sección de la guía en el sitio. El texto no se duplica: se edita en los `.qmd` y se ve acá. Cada lectura puede marcar bloques que son notación o no deben correr, como plantillas y ciclos infinitos (`bloquesFijos`), o reemplazar capturas de código por bloques ejecutables (`imagenesComoCodigo`). Los enlaces internos del apunte (`#ciclo-for`) llevan al paso que muestra esa sección.
+1. `plan.js`: los pasos de cada unidad. Las lecturas apuntan a secciones de `unidad_N.qmd`; los pasos de ejercicios, a la sección de la guía en el sitio. El texto no se duplica: se edita en los `.qmd` y se ve acá. Cada lectura puede marcar bloques que son notación o no deben correr, como plantillas y ciclos infinitos (`bloquesFijos`), o reemplazar capturas de código por bloques ejecutables (`imagenesComoCodigo`). También puede cambiar el código con el que arranca un bloque sólo en el modo guiado, por ejemplo para sumar un `print` (`bloquesReemplazados`). Los enlaces internos del apunte (`#ciclo-for`) llevan al paso que muestra esa sección.
 2. `apunte.js`: lee los `.qmd` sin Quarto. Separa secciones (con los mismos ids que el sitio), callouts y fórmulas.
 3. `progreso.js`: reglas de avance (qué se desbloquea, porcentajes, eventos). No toca el DOM.
 4. `almacenamiento.js`: guarda el avance en `localStorage`, por usuario.
