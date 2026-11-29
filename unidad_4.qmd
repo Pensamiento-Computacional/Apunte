@@ -857,7 +857,13 @@ Además, los diccionarios no tienen un orden interno particular dado por los dat
 
 Al igual que las listas, los diccionarios son mutables. Esto significa que podemos modificar sus elementos una vez creados.
 
-- Cualquier valor de tipo inmutable puede ser `clave` de un diccionario: cadenas, enteros tuplas.
+- De los tipos que vemos en la materia, pueden ser `clave` de un diccionario:
+  - las cadenas (`str`);
+  - los enteros (`int`);
+  - los números decimales (`float`);
+  - los booleanos (`bool`);
+  - las tuplas, siempre que todos sus elementos también puedan ser clave. Por ejemplo, `(1, "a")` puede ser clave, pero `(1, [2, 3])` no, porque contiene una lista.
+- Las listas y los diccionarios no pueden ser clave, porque son mutables.
 - No hay restricciones para los `valores`, pueden ser de cualquier tipo: cadenas, enteros, tuplas, listas, otros diccionarios, etc.
 
 ### Diccionarios en Python
