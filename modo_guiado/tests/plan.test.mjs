@@ -127,3 +127,10 @@ test("codigoInicial reemplaza sólo los bloques marcados en el paso", () => {
   assert.equal(codigoInicial(paso, "y = 2"), "y = 2");
   assert.equal(codigoInicial({}, "y = 2"), "y = 2");
 });
+
+test("el bloque de materias del modo guiado termina con un print", () => {
+  const paso = PLAN.unidades.find((u) => u.id === "u4").pasos.find((p) => p.id === "diccionarios");
+  const [original, reemplazo] = Object.entries(paso.bloquesReemplazados)[0];
+  assert.ok(original.startsWith("materias = {}"));
+  assert.equal(reemplazo, `${original}\n\nprint(materias)`);
+});

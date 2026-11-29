@@ -4,6 +4,26 @@ import { TIPO_PASO } from "./progreso.js";
 // bloquesFijos: bloques que son notación o no corren; se muestran fijos.
 // imagenesComoCodigo: imágenes del apunte que se reemplazan por código ejecutable.
 // bloquesReemplazados: bloques del apunte que en el modo guiado empiezan con otro código.
+const MATERIAS = [
+  "materias = {}",
+  'materias["lunes"] = [6103, 7540]',
+  'materias["martes"] = [6201]',
+  'materias["miércoles"] = [6103, 7540]',
+  'materias["jueves"] = []',
+  'materias["viernes"] = [6201]',
+].join("\n");
+
+const DOMINIOS = 'dominios = {"ar": "Argentina", "es": "España", "tv": "Tuvalu"}';
+
+// Cada celda arranca con el diccionario completo: si lo cambiaron en otra celda, el resultado no cambia.
+const conMaterias = (bloques) =>
+  Object.fromEntries(
+    bloques.map((bloque) => [
+      bloque,
+      `materias = {'lunes': [6103, 7540], 'martes': [6201], 'miércoles': [6103, 7540], 'jueves': [], 'viernes': [6201]}\n${bloque}`,
+    ])
+  );
+
 export const codigoInicial = (paso, fuente) => paso.bloquesReemplazados?.[fuente] ?? fuente;
 
 const lectura = (id, titulo, secciones, extra = {}) => ({
@@ -425,12 +445,34 @@ export const PLAN = {
           "guias/_guia_4.qmd",
           "rangos-tuplas-y-listas"
         ),
-        lectura("diccionarios", "Diccionarios", [
-          { id: "diccionarios", soloIntro: true },
-          { id: "diccionarios-en-python" },
-          { id: "accediendo-a-los-valores-de-un-diccionario" },
-          { id: "iterando-elementos-del-diccionario" },
-        ]),
+        lectura(
+          "diccionarios",
+          "Diccionarios",
+          [
+            { id: "diccionarios", soloIntro: true },
+            { id: "diccionarios-en-python" },
+            { id: "accediendo-a-los-valores-de-un-diccionario" },
+            { id: "iterando-elementos-del-diccionario" },
+          ],
+          {
+            bloquesReemplazados: {
+              [MATERIAS]: `${MATERIAS}\n\nprint(materias)`,
+              "print(type(dominios))": `${DOMINIOS}\nprint(type(dominios))`,
+              ...conMaterias([
+                'cods_lunes = materias["lunes"]\nprint(cods_lunes)',
+                'print(materias["sábado"])',
+                'if "sábado" in materias:\n    print(materias["sábado"])\nelse:\n    print("No hay clases el sábado")',
+                'print(materias.get("sábado", "Error de clave: sábado"))',
+                'print(materias.get("domingo",[]))',
+                'for dia in materias:\n    print(f"El {dia} tengo que cursar las materias {materias[dia]}")',
+                'for dia in materias.keys():\n    print(f"El {dia} tengo que cursar las materias {materias[dia]}")',
+                "for codigos in materias.values():\n    print(codigos)",
+                'for tupla in materias.items():\n  dia = tupla[0]\n  codigos = tupla[1]\n  print(f"El {dia} tengo que cursar las materias {codigos}")',
+                'for dia, codigos in materias.items():\n  print(f"El {dia} tengo que cursar las materias {codigos}")',
+              ]),
+            },
+          }
+        ),
         chequeo(
           "chequeo-get",
           "Chequeo rápido",
