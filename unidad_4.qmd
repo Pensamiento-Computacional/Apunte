@@ -118,7 +118,7 @@ saludo = "Hola"
 print(saludo[-3:-1])
 ```
 
-Al usar índices negativos, es importante no salirse del rango de los índices permitidos.
+Al acceder a un único elemento, es importante no salirse del rango de los índices permitidos: `saludo[-5]` produce un error, porque `"Hola"` tiene sólo 4 caracteres. Los *slices*, en cambio, no producen error si nos salimos del rango: toman los elementos que existan. Por ejemplo, `saludo[-10:2]` devuelve `"Ho"`.
 :::
 
 #### Recorriendo Cadenas de Caracteres
