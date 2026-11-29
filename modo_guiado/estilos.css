@@ -1,5 +1,5 @@
 :root {
-  --fondo: #f7f5f0;
+  --fondo: #fdfdfd; /* el mismo fondo del sitio (theme.scss, $body-bg) */
   --superficie: #ffffff;
   --superficie-2: #efece4;
   --texto: #1d2033;
