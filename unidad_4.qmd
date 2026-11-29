@@ -435,6 +435,10 @@ print(lista)
 Al igual que antes, el método `pop()` devuelve el elemento que se eliminó de la lista. Si la lista está vacía, se produce un error.
 
 ### Referencias de Listas
+Cuando hacemos `b = a` con una lista, se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino otro nombre para la misma lista. Veamos qué pasa en dos casos.
+
+**Ejemplo 1: modificamos `a`.** Mientras `a` no sea asignada nuevamente, si `a` tiene modificaciones (como un `pop()`), `b` también las refleja:
+
 ```{python}
 a = [1,2,3,4]
 b = a
