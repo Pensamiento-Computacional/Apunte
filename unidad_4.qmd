@@ -506,7 +506,24 @@ lista.sort(reverse=True)
 print(lista)
 ```
 
-Existe un método `reverse` (no disponible en todos los ambientes de codeo) que invierte la lista sin ordenarla. Una forma de reemplazarlo es usando *slices*, como ya vimos: `lista[::-1]`.
+Una forma de invertir una lista sin ordenarla es usando *slices*, como ya vimos: `lista[::-1]`, o el método `reverse`.
+
+Con *slices* obtenemos una lista nueva invertida, y la original no cambia:
+
+```{python}
+lista = [3, 1, 2]
+invertida = lista[::-1]
+print(invertida)
+print(lista)
+```
+
+El método `reverse` invierte la lista original y no devuelve nada:
+
+```{python}
+lista = [3, 1, 2]
+lista.reverse()
+print(lista)
+```
 
 :::{.callout-warning collapse="true"}
 ### ¡Cuidado con los Ordenamientos!
