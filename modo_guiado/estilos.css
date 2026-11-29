@@ -487,10 +487,43 @@ summary:focus-visible,
   align-items: start;
 }
 
+/* El encabezado (unidad y avance) queda fijo; sólo se desplaza la lista de pasos. */
 .riel {
   position: sticky;
   top: 4.5rem;
+  display: flex;
+  flex-direction: column;
   max-height: calc(100vh - 5.5rem);
+}
+
+.riel-encabezado {
+  flex-shrink: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.riel-progreso {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.riel-progreso .progreso {
+  flex: 1;
+}
+
+.riel-porcentaje {
+  min-width: 2.8rem;
+  text-align: right;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-suave);
+}
+
+.riel-pasos {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding-right: 0.25rem;
 }
@@ -507,7 +540,7 @@ summary:focus-visible,
 
 .riel ol {
   list-style: none;
-  margin: 1rem 0 0;
+  margin: 0.5rem 0 0;
   padding: 0;
   position: relative;
 }
@@ -1033,8 +1066,16 @@ summary:focus-visible,
   .riel {
     min-width: 0;
     position: static;
+    display: block;
     max-height: none;
+  }
+
+  .riel-pasos {
     overflow: visible;
+  }
+
+  .riel-relleno {
+    display: none;
   }
 
   .riel ol {

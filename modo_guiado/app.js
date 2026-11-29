@@ -496,12 +496,33 @@ function iconoPaso(unidad, paso, indice) {
   return String(indice + 1);
 }
 
+// El paso actual queda primero en la lista visible: arriba en pantallas anchas y a la izquierda en celulares.
+function mostrarPasoActual(nav) {
+  const actual = nav.querySelector(".riel-paso.actual");
+  if (!actual) return;
+  const lista = nav.querySelector(".riel-pasos");
+  const pasos = lista.querySelector("ol");
+  const margen = 6; // para que no se corte el anillo que marca el paso actual
+  // Espacio debajo del último paso, para que uno de los últimos también pueda quedar arriba.
+  const ultimo = pasos.lastElementChild;
+  nav.querySelector(".riel-relleno").style.height = `${Math.max(0, lista.clientHeight - (ultimo.getBoundingClientRect().bottom - actual.getBoundingClientRect().top) - margen)}px`;
+  const posicion = actual.getBoundingClientRect();
+  lista.scrollTop += posicion.top - lista.getBoundingClientRect().top - margen;
+  pasos.scrollLeft += posicion.left - pasos.getBoundingClientRect().left;
+}
+
 function riel(unidad, pasoActual) {
-  return crear("nav", { class: "riel", "aria-label": "Pasos de la unidad" }, [
-    crear("a", { class: "riel-volver", href: "#/" }, "← Inicio"),
-    crear("p", { class: "riel-unidad" }, `Unidad ${unidad.numero}`),
-    barraProgreso(porcentajeUnidad(progreso, unidad)),
-    crear(
+  const porcentaje = porcentajeUnidad(progreso, unidad);
+  const nav = crear("nav", { class: "riel", "aria-label": "Pasos de la unidad" }, [
+    crear("div", { class: "riel-encabezado" }, [
+      crear("a", { class: "riel-volver", href: "#/" }, "← Inicio"),
+      crear("p", { class: "riel-unidad" }, `Unidad ${unidad.numero}`),
+      crear("div", { class: "riel-progreso" }, [
+        barraProgreso(porcentaje),
+        crear("span", { class: "riel-porcentaje" }, `${porcentaje}%`),
+      ]),
+    ]),
+    crear("div", { class: "riel-pasos" }, [crear(
       "ol",
       {},
       unidad.pasos.map((paso, indice) => {
@@ -520,8 +541,11 @@ function riel(unidad, pasoActual) {
           ]),
         ]);
       })
-    ),
+    ), crear("div", { class: "riel-relleno", "aria-hidden": "true" })]),
   ]);
+  // Se mide cuando el riel ya está en la página.
+  requestAnimationFrame(() => mostrarPasoActual(nav));
+  return nav;
 }
 
 function repintarRiel(unidad, paso) {
