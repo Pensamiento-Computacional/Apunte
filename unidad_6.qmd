@@ -27,7 +27,7 @@ import numpy as np
 ```
 
 :::{.callout-note}
-En nuestro caso, la instalación no es necesaria, ya que vamos a utilizar Google Colab, pero en caso de usar otro IDE (como por ejemplo, Visual Studio Code), se realiza desde el símbolo del sistema (o en inglés: "Command Prompt", o terminal o consola), corriendo: `pip install –nombre_de_biblioteca` o similares.
+En nuestro caso, la instalación no es necesaria, ya que vamos a utilizar Google Colab, pero en caso de usar otro IDE (como por ejemplo, Visual Studio Code), se realiza desde el símbolo del sistema (o en inglés: "Command Prompt", o terminal o consola), corriendo: `pip install nombre_de_biblioteca` o similares.
 :::
 
 ## Adaptaciones para Colab
@@ -405,7 +405,7 @@ print(np.arcsin(1))
 print("Coseno de π:", np.cos(np.pi))
 
 # Ejemplo de arcocoseno
-print("Arcoseno de -1:", np.arccos(-1))
+print("Arcocoseno de -1:", np.arccos(-1))
 ```
 
 ```{python}
@@ -481,7 +481,7 @@ print("Determinante de la matriz 1: \n", np.linalg.det(matriz_1))
 ```
 
 ::: {.callout-note}
-Note que así como existen constantes numéricas, existen las matrices particulares como las compuestas por ceros `np.zeros()`, por unos `np.ones()` y la matriz identidad `np.eyes`.
+Note que así como existen constantes numéricas, existen las matrices particulares como las compuestas por ceros `np.zeros()`, por unos `np.ones()` y la matriz identidad `np.eye()`.
 :::
 
 ```{python}
@@ -558,7 +558,7 @@ Pandas incorpora dos estructuras de datos nuevas llamadas: **Series** y **DataFr
 Una **serie** es un vector capaz de contener cualquier tipo de dato, como por ejemplo, números enteros o decimales, strings, objetos de Python, etc.
 
 #### Creación de una Serie
-Para crearlas, se puede partir de un escalar, una lista, un diccionario, etc., utilizando `pd.Serie()`:
+Para crearlas, se puede partir de un escalar, una lista, un diccionario, etc., utilizando `pd.Series()`:
 
 ```{python}
 # Crear serie partiendo de una lista:
@@ -673,7 +673,7 @@ A continuación, se observa una tabla con métodos que nos permiten conocer las 
 Para ejemplificar los métodos y las funciones de Pandas, usaremos el **DataFrame df** definido en el siguiente bloque de código.
 
 ```{python}
-data = {'nombre': ['José Martínez', 'Rosa Díaz', 'Javier Garcíaz', 'Carmen López', 'Marisa Collado', 'Antonio Ruiz', 'Antonio Fernández',
+data = {'nombre': ['José Martínez', 'Rosa Díaz', 'Javier García', 'Carmen López', 'Marisa Collado', 'Antonio Ruiz', 'Antonio Fernández',
                    'Pilar González', 'Pedro Tenorio', 'Santiago Manzano', 'Macarena Álvarez', 'José Sanz', 'Miguel Gutiérrez', 'Carolina Moreno'],
         'edad': [18, 32, 24, 35, 46, 68, 51, 22, 35, 46, 53, 58, 27, 20],
         'genero': ['H', 'M', 'H', 'M', 'X', 'H', 'H', 'M', 'H', 'X', 'M', 'H', 'H', 'M'],
@@ -913,7 +913,7 @@ De manera similar, se puede crear la columna **dni** sin utilizar `insert()`, us
 
 ```{python}
 df_copy = df.copy() # Hacemos una copia, para que no nos afecte el original
-dni = [12345678, 23456789, 34567890, 45678901, 56789012, 67890123, 78901234, 89012345, 90123456, 12345678, 23456789, 34567890, 45678901, 56789012]
+dni = [12345678, 23456789, 34567890, 45678901, 56789012, 67890123, 78901234, 89012345, 90123456, 13579246, 24681357, 35792468, 46813579, 57924681]
 df_copy["dni"] = dni
 df_copy.head()
 ```
@@ -943,7 +943,7 @@ Para agregar una nueva fila, se utiliza `loc[]`, que nos pide indicar el índice
 
 ```{python}
 # Valores de la nueva fila
-nueva_fila = ['Carlos Rivas', 30, 'H', "CABA", 70.0, 1.75, 203.0, 22]
+nueva_fila = ['Carlos Rivas', 30, 'H', "CABA", 70.0, 1.75, 203.0, 22.86]
 
 # Insertamos al final del DataFrame
 largo = len(df.index) # o también: largo = df.shape[0], para obtener la cantidad de filas
@@ -1128,7 +1128,7 @@ Existen pros y contras de la manipulación de archivos con Pandas, en comparaci�
 - Usá **`open()` con lectura línea por línea** cuando el archivo sea muy grande y no entre en memoria, o cuando necesites un control más fino sobre el procesamiento.
 :::
 
-Una vez creado nuestro "DataFrame" (en unos momentos definiremos qué es un DataFrame) a partir de un archivo CSV con Pandas, podemos simplemente manipularlo con la biblioteca.
+Una vez creado nuestro DataFrame a partir de un archivo CSV con Pandas, podemos simplemente manipularlo con la biblioteca.
 
 ### Manejo de errores en Pandas
 
@@ -1223,7 +1223,7 @@ def copiar_notas_alumno(archivo_entrada, dni_buscado):
 Ejemplo de uso:
 
 ```python
-filtrar_notas_alumno('alumnos.csv', 12345678)
+copiar_notas_alumno('alumnos.csv', 12345678)
 ```
 
 #### Explicación de cada paso
@@ -1391,7 +1391,7 @@ plt.show()
 
 Finalmente, tenemos el gráfico de torta. El gráfico de torta, como el de barras, permite visualizar y comparar proporciones pero de manera circular y como partes de un todo.
 
-Para crearlo, se utiliza la función `pie()`, que recibe los valores de las porciones y las etiquetas de cada una. Para las etiquetas, se debe indicar la variable `label`, y si además queremos que se muestren los porcentajes, se puede utilizar `autopct='%1.1f%%'`. `'%1.1f%%'` significa que se mostrará un decimal y el símbolo de porcentaje.
+Para crearlo, se utiliza la función `pie()`, que recibe los valores de las porciones y las etiquetas de cada una. Para las etiquetas, se debe indicar el parámetro `labels`, y si además queremos que se muestren los porcentajes, se puede utilizar `autopct='%1.1f%%'`. `'%1.1f%%'` significa que se mostrará un decimal y el símbolo de porcentaje.
 
 ```{python}
 peso = [340, 115, 200, 200, 270]
