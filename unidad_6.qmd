@@ -1455,14 +1455,14 @@ Podemos ahora crear un gráfico usando las columnas del dataframe:
 ```{python}
 # Determino las columnas del DataFrame que queremos graficar
 x_values = df['nombre']
-y_values = df['edad']
+y_values = df['visitas']
 
 fig, ax = plt.subplots()
 
 ax.bar(x_values, y_values)
 
 ax.set_xlabel('Paciente')
-ax.set_ylabel('Edad (años)')
+ax.set_ylabel('Visitas')
 
 ax.set_title("Mascotas")
 
