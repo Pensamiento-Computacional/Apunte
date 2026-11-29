@@ -34,17 +34,118 @@ def input(mensaje=""):
     return valor
 `;
 
-// Como en Colab: si la última línea es una expresión, se muestra su valor.
+// Como en Colab: si la última línea es una expresión, se muestra su valor (un DataFrame, como tabla),
+// y después los gráficos que quedaron abiertos aunque no se haya llamado a plt.show().
 const EJECUTAR = `
+import __guiado__
 from pyodide.code import eval_code_async as __eval_code_async__
 __pide_entrada__ = False
 try:
     __valor__ = await __eval_code_async__(__codigo__, globals(), filename="<exec>")
     if __valor__ is not None:
-        print(repr(__valor__))
+        __guiado__.mostrar_valor(__valor__)
+    __guiado__.mostrar_figuras()
 except __NecesitaEntrada__:
     __pide_entrada__ = True
+finally:
+    __guiado__.cerrar_figuras()
 __valor__ = None
+`;
+
+// Ayudas para la Unidad 6: gráficos de matplotlib como imágenes y DataFrames como tablas.
+const GUIADO = `
+import io
+import sys
+from html.parser import HTMLParser
+
+# El worker asigna estas funciones: mandan cada imagen o tabla a la salida del bloque.
+enviar_imagen = None
+enviar_tabla = None
+
+
+# Una biblioteca está instalada desde que algún bloque la importó por primera vez.
+def importar_bibliotecas():
+    if _instalada("pandas"):
+        import pandas
+    if _instalada("matplotlib"):
+        import matplotlib
+        matplotlib.use("agg")
+        import matplotlib.pyplot as plt
+        plt.show = mostrar_figuras
+
+
+def _instalada(nombre):
+    import importlib.util
+    return nombre in sys.modules or importlib.util.find_spec(nombre) is not None
+
+
+def mostrar_figuras(*args, **kwargs):
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is None:
+        return
+    for numero in plt.get_fignums():
+        buffer = io.BytesIO()
+        plt.figure(numero).savefig(buffer, format="png", dpi=100, bbox_inches="tight")
+        enviar_imagen(buffer.getvalue())
+    plt.close("all")
+
+
+def cerrar_figuras():
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is not None:
+        plt.close("all")
+
+
+class _LectorDeTabla(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.filas = []
+        self.en_encabezado = False
+        self.celda = None
+
+    def handle_starttag(self, etiqueta, atributos):
+        if etiqueta == "thead":
+            self.en_encabezado = True
+        elif etiqueta == "tr":
+            self.filas.append({"encabezado": self.en_encabezado, "celdas": []})
+        elif etiqueta in ("th", "td"):
+            self.celda = {"titulo": etiqueta == "th", "texto": ""}
+            self.filas[-1]["celdas"].append(self.celda)
+
+    def handle_endtag(self, etiqueta):
+        if etiqueta == "thead":
+            self.en_encabezado = False
+        elif etiqueta in ("th", "td"):
+            self.celda = None
+
+    def handle_data(self, datos):
+        if self.celda is not None:
+            self.celda["texto"] += datos
+
+
+# Como en Colab: la tabla sale con el mismo formato de números y los mismos cortes que pandas.
+def filas_de_tabla(tabla):
+    import pandas as pd
+    lector = _LectorDeTabla()
+    lector.feed(tabla.to_html(max_rows=pd.get_option("display.max_rows"), max_cols=pd.get_option("display.max_columns")))
+    return lector.filas
+
+
+def mostrar_valor(valor):
+    tipo = type(valor)
+    if tipo.__name__ == "DataFrame" and tipo.__module__.startswith("pandas"):
+        enviar_tabla(filas_de_tabla(valor))
+    else:
+        print(repr(valor))`;
+
+// Pandas avisa al importarse que en el futuro va a necesitar pyarrow: no le sirve al estudiante.
+const ENTORNO = `
+import os, sys, types, warnings
+os.environ["MPLBACKEND"] = "AGG"
+warnings.filterwarnings("ignore", message=r"(?s).*pyarrow", category=DeprecationWarning)
+__modulo__ = types.ModuleType("__guiado__")
+exec(__fuente__, __modulo__.__dict__)
+sys.modules["__guiado__"] = __modulo__
 `;
 
 // Un ciclo infinito con print inunda la página de mensajes y la congela.
@@ -82,6 +183,28 @@ function leerArchivos(FS) {
   return { archivos, escritos };
 }
 
+// Las bibliotecas (numpy, pandas, matplotlib) se descargan la primera vez que un bloque las importa.
+// Mientras se descargan, la página no cuenta el límite de tiempo.
+async function cargarBibliotecas(pyodide, codigo, id) {
+  let avisado = false;
+  const avisar = (mensaje) => {
+    if (avisado || !mensaje.startsWith("Loading ")) return;
+    avisado = true;
+    postMessage({ tipo: "bibliotecas", id, cargando: true });
+  };
+  try {
+    try {
+      await pyodide.loadPackagesFromImports(codigo, { messageCallback: avisar, errorCallback: () => {} });
+    } catch {
+      throw new Error("No se pudieron descargar las bibliotecas que importa el programa. Revisá la conexión a internet y volvé a correrlo.");
+    }
+    // Importarlas acá y no en el programa: la primera vez tardan unos segundos y eso no cuenta para el límite.
+    pyodide.pyimport("__guiado__").importar_bibliotecas();
+  } finally {
+    if (avisado) postMessage({ tipo: "bibliotecas", id, cargando: false });
+  }
+}
+
 const espacios = new Map();
 const decodificador = new TextDecoder();
 let idActual = null;
@@ -115,6 +238,18 @@ const listo = loadPyodide({ indexURL: PYODIDE }).then(async (pyodide) => {
   });
   pyodide.setStdout(escribir("salida"));
   pyodide.setStderr(escribir("error"));
+  pyodide.runPython(ENTORNO, { globals: pyodide.toPy({ __fuente__: GUIADO }) });
+  const guiado = pyodide.pyimport("__guiado__");
+  guiado.enviar_imagen = (bytes) => {
+    const png = bytes.toJs();
+    bytes.destroy();
+    postMessage({ tipo: "imagen", id: idActual, png }, [png.buffer]);
+  };
+  guiado.enviar_tabla = (filas) => {
+    const datos = filas.toJs({ dict_converter: Object.fromEntries });
+    filas.destroy();
+    postMessage({ tipo: "tabla", id: idActual, filas: datos });
+  };
   const modoPausa = await hayPausa(pyodide);
   postMessage({ tipo: "listo", modoPausa });
   return { pyodide, modoPausa };
@@ -147,6 +282,7 @@ onmessage = async ({ data }) => {
   const archivosFinales = () => (data.archivos ? leerArchivos(pyodide.FS) : { archivos: null, escritos: null });
   try {
     if (data.archivos) prepararArchivos(pyodide.FS, data.archivos);
+    await cargarBibliotecas(pyodide, data.codigo, data.id);
     pyodide.runPython(PREPARAR, { globals: globales, filename: "<preparar>" });
     await pyodide.runPythonAsync(EJECUTAR, { globals: globales, filename: "<ejecutar>" });
     pideEntrada = globales.get("__pide_entrada__");

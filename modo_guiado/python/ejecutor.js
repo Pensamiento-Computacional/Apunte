@@ -2,6 +2,8 @@
 // termina a tiempo, se descarta el sandbox entero y se levanta uno nuevo.
 
 export const LIMITE_MS = 10_000;
+// Descargar numpy, pandas y matplotlib la primera vez puede tardar bastante con una conexión lenta.
+export const LIMITE_CARGA_MS = 120_000;
 
 export const ESTADO = Object.freeze({
   CARGANDO: "cargando",
@@ -59,16 +61,22 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
     alCambiarEstado(nuevo);
   };
 
-  function arrancarTemporizador() {
+  function arrancarTemporizador(
+    limite = LIMITE_MS,
+    error = `Se cortó: tardó más de ${LIMITE_MS / 1000} segundos. ¿Hay un ciclo que no termina? Python se reinició y las variables anteriores se perdieron.`
+  ) {
     clearTimeout(corridaActual.temporizador);
     corridaActual.temporizador = setTimeout(() => {
       levantar();
-      terminarCorrida({
-        ok: false,
-        error: `Se cortó: tardó más de ${LIMITE_MS / 1000} segundos. ¿Hay un ciclo que no termina? Python se reinició y las variables anteriores se perdieron.`,
-      });
+      terminarCorrida({ ok: false, error });
       cambiarEstado(ESTADO.CARGANDO);
-    }, LIMITE_MS);
+    }, limite);
+  }
+
+  function alCargarBibliotecas(cargando) {
+    if (!cargando) return arrancarTemporizador();
+    arrancarTemporizador(LIMITE_CARGA_MS, "No se pudieron descargar las bibliotecas a tiempo. Revisá la conexión a internet y volvé a correr el bloque.");
+    corridaActual.alCargarBibliotecas();
   }
 
   function terminarCorrida(resultado) {
@@ -117,6 +125,12 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
     if (!corridaActual || mensaje.id !== corridaActual.id) return;
     if (mensaje.tipo === "salida" || mensaje.tipo === "error") {
       corridaActual.alEscribir(mensaje.texto, mensaje.tipo);
+    } else if (mensaje.tipo === "imagen") {
+      corridaActual.alMostrar({ tipo: "imagen", png: mensaje.png });
+    } else if (mensaje.tipo === "tabla") {
+      corridaActual.alMostrar({ tipo: "tabla", filas: mensaje.filas });
+    } else if (mensaje.tipo === "bibliotecas") {
+      alCargarBibliotecas(mensaje.cargando);
     } else if (mensaje.tipo === "pide") {
       responderPedido(corridaActual);
     } else if (mensaje.tipo === "fin") {
@@ -146,10 +160,10 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
     document.body.append(iframe);
   }
 
-  async function correrUnaVez({ codigo, espacio, archivos, entradas, alEscribir, pedirEntrada }) {
+  async function correrUnaVez({ codigo, espacio, archivos, entradas, alEscribir, alMostrar, alCargarBibliotecas, pedirEntrada }) {
     const id = siguienteId++;
     const resultado = new Promise((resolver) => {
-      corridaActual = { id, resolver, alEscribir, pedirEntrada, temporizador: null };
+      corridaActual = { id, resolver, alEscribir, alMostrar, alCargarBibliotecas, pedirEntrada, temporizador: null };
     });
     cambiarEstado(ESTADO.CORRIENDO);
     await listo;
@@ -169,11 +183,15 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
     // pedirEntrada: devuelve una promesa con lo que escribió el estudiante.
     // alReiniciarSalida: el programa se va a volver a correr desde el principio.
     // archivos: { nombre: contenido } con los que arranca el programa; el resultado trae cómo quedaron.
+    // alMostrar: recibe cada gráfico ({ tipo: "imagen", png }) o DataFrame ({ tipo: "tabla", filas }).
+    // alCargarBibliotecas: el programa importa bibliotecas que se están descargando por primera vez.
     async correr({
       codigo,
       espacio,
       archivos = null,
       alEscribir = () => {},
+      alMostrar = () => {},
+      alCargarBibliotecas = () => {},
       pedirEntrada,
       alReiniciarSalida = () => {},
     }) {
@@ -182,7 +200,7 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
       try {
         return await correrConEntradas({
           correrUnaVez: (entradas) =>
-            correrUnaVez({ codigo, espacio, archivos, entradas, alEscribir, pedirEntrada }),
+            correrUnaVez({ codigo, espacio, archivos, entradas, alEscribir, alMostrar, alCargarBibliotecas, pedirEntrada }),
           pedirEntrada: () => esperarEntrada(pedirEntrada),
           alReiniciarSalida,
         });

@@ -221,6 +221,28 @@ function panelArchivos(archivos) {
   ]);
 }
 
+const notaCelda = (texto) => crear("span", { class: "celda-nota" }, texto);
+
+function vistaImagen(png) {
+  const url = URL.createObjectURL(new Blob([png], { type: "image/png" }));
+  const imagen = crear("img", { class: "celda-imagen", src: url, alt: "Gráfico que generó el bloque" });
+  imagen.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+  return imagen;
+}
+
+// Las celdas llegan como texto: nunca se interpreta HTML que venga del programa.
+function vistaTabla(filas) {
+  const fila = ({ celdas }) => crear("tr", {}, celdas.map(({ titulo, texto }) => crear(titulo ? "th" : "td", {}, texto)));
+  return crear(
+    "div",
+    { class: "celda-tabla" },
+    crear("table", {}, [
+      crear("thead", {}, filas.filter((f) => f.encabezado).map(fila)),
+      crear("tbody", {}, filas.filter((f) => !f.encabezado).map(fila)),
+    ])
+  );
+}
+
 function celdaCodigo({ inicial, espacio, archivos = null, alCorrer }) {
   const salida = crear("pre", { class: "celda-salida", hidden: true, "aria-live": "polite" });
   const salidaArchivos = crear("div", { class: "celda-archivos", hidden: true });
@@ -248,7 +270,7 @@ function celdaCodigo({ inicial, espacio, archivos = null, alCorrer }) {
     salidaArchivos.hidden = true;
     salidaArchivos.replaceChildren();
     if (python.estado() === ESTADO.CARGANDO) {
-      salida.append(crear("span", { class: "celda-nota" }, "Cargando Python. La primera vez tarda unos segundos…"));
+      salida.append(notaCelda("Cargando Python. La primera vez tarda unos segundos…"));
     }
     let escribio = false;
     const limpiarNota = () => {
@@ -263,6 +285,13 @@ function celdaCodigo({ inicial, espacio, archivos = null, alCorrer }) {
         limpiarNota();
         salida.append(flujo === "error" ? crear("span", { class: "celda-error" }, texto) : texto);
       },
+      alMostrar(contenido) {
+        limpiarNota();
+        salida.append(contenido.tipo === "imagen" ? vistaImagen(contenido.png) : vistaTabla(contenido.filas));
+      },
+      alCargarBibliotecas() {
+        if (!escribio) salida.replaceChildren(notaCelda("Descargando las bibliotecas que importa el bloque. La primera vez tarda unos segundos…"));
+      },
       pedirEntrada() {
         limpiarNota();
         return pedirEntradaEn(salida);
@@ -276,8 +305,8 @@ function celdaCodigo({ inicial, espacio, archivos = null, alCorrer }) {
       salida.append(crear("span", { class: "celda-error" }, `${salida.textContent ? "\n" : ""}${resultado.error}`));
       const pista = pistaNombreNoDefinido(resultado.error, celda);
       if (pista) salida.append(pista);
-    } else if (!salida.textContent) {
-      salida.append(crear("span", { class: "celda-nota" }, "El programa terminó sin imprimir nada."));
+    } else if (!salida.hasChildNodes()) {
+      salida.append(notaCelda("El programa terminó sin imprimir nada."));
     }
     mostrarCambiosDeArchivos(salidaArchivos, archivos, resultado.archivos, resultado.archivosEscritos);
     botonCorrer.disabled = false;
