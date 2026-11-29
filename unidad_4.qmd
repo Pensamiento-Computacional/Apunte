@@ -447,9 +447,7 @@ a.pop()
 print(b)
 ```
 
-Se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino otro nombre para la misma lista. Mientras `a` no sea asignada nuevamente, si `a` tiene modificaciones (como el `pop()` del ejemplo), `b` también las refleja.
-
-En cambio, si a `a` se le asigna otro valor, se pisa su valor y `b` no se actualiza: sigue teniendo la lista anterior.
+**Ejemplo 2: le asignamos otro valor a `a`.** Si `a` es asignada nuevamente, se pisa su valor y `b` no se actualiza: sigue teniendo la lista anterior.
 
 ```{python}
 a = [1,2,3,4]
@@ -796,12 +794,7 @@ La sintaxis es:
 map(<funcion>, <secuencia>)
 ```
 
-La función `map` devuelve un objeto de tipo `map`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `map` es iterable: a fines prácticos, lo podemos recorrer con un ciclo `for` como lo haríamos con cualquier lista. A diferencia de una lista, se puede recorrer una sola vez.
-
-```{python}
-for n in map(obtener_cuadrado, lista):
-  print(n)
-```
+La función `map` devuelve un objeto de tipo `map`, por lo que en general lo vamos a convertir a una lista usando `list()`. Si bien el objeto `map` es iterable, como no ofrece exactamente las mismas facilidades que una lista, en la materia vamos a castear la salida de `map` a una lista, para simplificar.
 
 :::{.callout-tip}
 Las funciones a pasar como parámetro a `map` devuelven *valores transformados* del elemento original. Lo que hace `map` es aplicar la función a cada uno de los elementos de la secuencia original.
@@ -825,12 +818,7 @@ La sintaxis es:
 filter(<funcion>, <secuencia>)
 ```
 
-La función `filter` devuelve un objeto de tipo `filter`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `filter` es iterable: a fines prácticos, lo podemos recorrer con un ciclo `for` como lo haríamos con cualquier lista. A diferencia de una lista, se puede recorrer una sola vez.
-
-```{python}
-for n in filter(es_par, lista):
-  print(n)
-```
+La función `filter` devuelve un objeto de tipo `filter`, por lo que en general lo vamos a convertir a una lista usando `list()`. Si bien el objeto `filter` es iterable, como no ofrece exactamente las mismas facilidades que una lista, en la materia vamos a castear la salida de `filter` a una lista, para simplificar.
 
 :::{.callout-tip}
 Las funciones a pasar como parámetro a `filter` devuelven *valores booleanos* del elemento original. Lo que hace `filter` es filtrar la secuencia original y quedarse sólo con los valores para los cuales la función devuelve `True`.
