@@ -868,7 +868,7 @@ Un diccionario es una colección de pares clave-valor. Es una estructura de dato
 
 Las claves deben ser únicas, es decir, no puede haber dos claves iguales en un mismo diccionario. Los valores pueden repetirse. Si se asigna un valor a una clave ya existente, se reemplaza el valor anterior.
 
-Podemos acceder a un valor a través de su clave porque las claves son únicas, pero no a la inversa. Es decir, no podemos acceder a una clave a través de su valor, porque los valores pueden repetirse y podría haber varias claves asociadas al mismo valor.
+Podemos acceder a un valor a través de su clave porque las claves son únicas, pero no a la inversa. En general, no es correcto acceder a una clave a través de su valor, porque no hay forma directa ni eficiente de hacerlo. Además, los valores pueden repetirse y podría haber varias claves asociadas al mismo valor.
 
 Además, los diccionarios no tienen un orden interno particular dado por los datos, sino por el orden de inserción, por lo que no podemos asegurar que estén "ordenados" respecto de algo particular. Se consideran entonces iguales dos diccionarios si tienen las mismas claves asociadas a los mismos valores, independientemente del orden en que se hayan agregado.
 
