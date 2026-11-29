@@ -12,17 +12,13 @@ Para estos ejercicios, recomendamos usar Google Colab (ver apunte) y tener una c
     b. La forma
     c. El tamaño
 
-2. Crear un array llamado "arr" con números enteros del 0 al 9. Luego:
-
-    a. Cambiar su forma de manera tal que tenga 2 filas y 5 columnas
-    b. Insertar el valor 100 en la posición 3.
+2. Crear un array llamado "arr" con números enteros del 0 al 9. Luego, cambiar su forma de manera tal que tenga 2 filas y 5 columnas.
 
 3. Para el array `x = np.arange(10)`, calcular:
 
     a. `y = x^2`
     b. `y = 3x + 2`
     c. `y = 1/(x+1)`
-    d. `y = log10(x)`
 
 4. Usando el array `y = 1/(x+1)` del ejercicio anterior:
 
@@ -357,13 +353,12 @@ df_pelis
 
 ## 3. Matplotlib
 
-1. Graficar las funciones obtenidas en el ejercicio 3 de Numpy, usando los números del 1 al 100 del eje x. Hacerlo primero en distintos gráficos y luego las 4 en el mismo.
+1. Graficar las funciones obtenidas en el ejercicio 3 de Numpy, usando los números del 1 al 100 del eje x. Hacerlo primero en distintos gráficos y luego las 3 en el mismo.
 
     > a. y = x^2
     > b. y = 3x + 2
     > c. y = 1/(x+1)
-    > d. y = log10(x)
-    > e. ¿Hay alguna función que no se esté viendo correctamente en el gráfico? Tratar de entender por qué y graficarla en otro gráfico. Pista: mirar los valores que toma la función en el eje `y`.
+    > d. ¿Hay alguna función que no se esté viendo correctamente en el gráfico? Tratar de entender por qué y graficarla en otro gráfico. Pista: mirar los valores que toma la función en el eje `y`.
 
 2. Usando Numpy: Siendo `x` un conjunto de 1000 valores de 0 a 2 * pi separados de forma uniforme:
 

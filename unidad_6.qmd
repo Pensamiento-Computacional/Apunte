@@ -149,83 +149,15 @@ print('Los elementos de la primera fila, columnas 0 y 1: ', matriz[0, 0:2])
 print('Los elementos de la segunda columna, filas 0 y 1: ', matriz[0:2, 1])
 ```
 
-#### Modificar arrays
+#### Ordenar arrays
 
-De forma similar a lo aprendido con las listas de Python, se pueden modificar los arrays utilizando ciertas funciones. Para entender y aplicar las mismas, definamos un vector llamado a:
+Para ordenar los elementos de un array se usa `np.sort()`. A diferencia del método `sort()` de las listas, no modifica el array original: devuelve un array nuevo, con los elementos ordenados de forma ascendente.
 
 ```{python}
 a = np.array([2, 1, 5, 3, 7, 4, 6, 8])
 
-print(a)
-```
-
-##### Insert
-
-Se puede insertar una fila (`axis = 0`) o una columna (`axis = 1`) en una determinada posición. Para este ejemplo, primero creamos una matriz:
-
-```{python}
-matriz_ejemplo = np.array([[2, 1, 5, 3], [7, 4, 6, 8]])
-print(matriz_ejemplo)
-```
-
-```{python}
-# Agregar fila de cincos en posición 1:
-print(np.insert(matriz_ejemplo, 1, 5, axis=0))
-```
-
-A la función `insert()`, se le debe indicar: \
-
-- El array que se desea modificar \
-- La posición de la fila o columna que se desea agregar \
-- Los valores a insertar. **¡Ojo con las dimensiones!** Para el ejemplo anterior, matriz_ejemplo tenía 2 filas, por lo que se debe agregar una columna con 2 elementos o una fila con 4. \
-- El eje que se agrega: una fila (axis = 0) o una columna (axis = 1) \
-
-```{python}
-# Agregar columna de cincos en posición 1:
-print(np.insert(matriz_ejemplo, 1, 5, axis=1))
-```
-
-O lo que es equivalente:
-
-```{python}
-# Agregar columna de cincos en posición 1:
-print(np.insert(matriz_ejemplo, 1, [5, 5], axis=1))
-```
-
-##### Append y Delete
-
-También podríamos agregar una fila o una columna utilizando `append()` al final, como ocurría con las listas:
-
-```{python}
-# Agregar una última fila
-a_modificada = np.append(matriz_ejemplo, [[1, 2, 3, 4]], axis=0)
-print(a_modificada)
-```
-
-O eliminarlas con `delete()`
-
-```{python}
-# Eliminar la fila de la posición 2.
-print(np.delete(a_modificada, 2, axis=0))
-```
-
-##### Concatenate y Sort
-
-Finalmente, podemos concatenar arrays, como los siguientes:
-
-```{python}
-a = np.array([2, 1, 5, 3])
-b = np.array([7, 4, 6, 8])
-
-# Concatenar a y b:
-c = np.concatenate((a, b))
-print(c)
-```
-
-Y ordenar los elementos de un array como numérico o alfabético, ascendente o descendente.
-
-```{python}
-print(np.sort(c))
+print(np.sort(a))
+print(a) # a no cambió
 ```
 
 ### Operaciones aritméticas utilizando **array**
@@ -345,35 +277,6 @@ print("Usando un vector b = [2, 2, 2, 2]:", resultado_1)
 
 resultado_2 = a * 2
 print("Usando un escalar b = 2:", resultado_2)
-```
-
-#### Logaritmo:
-
-NumPy provee funciones para los logaritmos de base 2, 10 y e:
-
-| Base | Función |
-| --- | --- |
-| 2 | `log2()` |
-| 10 | `log10()` |
-| e | `log()` |
-
-Por ejemplo:
-
-```{python}
-# Ejemplo log2()
-print("Logaritmo base 2:", np.log2([2, 4, 8, 16]))
-# Ejemplo log10()
-print("Logaritmo base 10:", np.log10([10, 100, 1000, 10000]))
-# Ejemplo log()
-print("Logaritmo base e:", np.log([1, np.e, np.e**2]))
-```
-
-::: {.callout-note}
-Note que el número de Euler o número e es una constante incluida en NumPy como: `np.e`
-:::
-
-```{python}
-np.e
 ```
 
 :::{.callout-note collapse="true"}
@@ -638,20 +541,18 @@ df = pd.read_csv('estudiantes.csv', sep=';')
 
 Para crear un dataframe a partir de datos en vez de archivos, se utiliza `DataFrame()` y se ingresan diferentes estructuras como arrays, diccionarios, listas, series u otros dataframes.
 
-En el siguiente ejemplo, se crea un Dataframe partiendo de un diccionario llamado `data` para las columnas y de una lista `label` para el índice:
+En el siguiente ejemplo, se crea un DataFrame partiendo de un diccionario llamado `data`: cada clave es el nombre de una columna y cada lista, sus valores.
 
 ```{python}
 data = {'columna_1': ['a', 'b', 'c', 'd', 'e', 'f'],
         'columna_2': [2.5, 3, 0.5, None, 5, None],
         'columna_3': [1, 3, 2, 3, 2, 3]}
 
-labels = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']
-
-df = pd.DataFrame(data, index=labels)
+df = pd.DataFrame(data)
 df
 ```
 
-Lo que vemos acá es el output de ejecutar el código de arriba en una celda: una tabla donde tenemos 3 columnas, y el índice de cada fila son los elementos de la lista `labels`.
+Lo que vemos acá es el output de ejecutar el código de arriba en una celda: una tabla con 3 columnas. A la izquierda, Pandas numera las filas desde 0.
 
 En vez de tener un valor `None`, Pandas lo recibe y lo transforma en `NaN`, que significa "Not a Number". Esto es muy útil para trabajar con datos faltantes, ya que Pandas nos permite realizar operaciones con ellos sin que nos de error (a diferencia de Python).
 
@@ -665,7 +566,6 @@ A continuación, se observa una tabla con métodos que nos permiten conocer las 
 | `.shape` | Devuelve una tupla con el número de filas y columnas |
 | `.size` | Número de elementos, aunque también puede usarse `len` |
 | `.columns` | Lista con los nombres de las columnas |
-| `.index` | Lista con los nombres de las filas |
 | `.head()` | Muestra las primeras filas |
 | `.tail()` | Muestra las últimas filas |
 | `.describe()` | Brinda métricas de las columnas numéricas |
@@ -693,11 +593,11 @@ Muchas veces no vamos a querer modificar el dataframe original, pero sí vamos a
 Editar un dataframe creado *a partir de un archivo*, no modifica el archivo en sí. Sólo los datos que tenemos en memoria.
 :::
 
-##### Info, dtypes, columns e index
+##### Info y columns
 
 Con `info()` se puede ver:
 
-- el índice en la primera línea, que es un rango de 0 a 13
+- la cantidad de filas en la primera línea: 14, numeradas de 0 a 13
 - el número total de columnas en la segunda línea
 - el uso de la memoria en la última
 - una tabla con los nombres de las columnas en **Column**, la cantidad de valores no nulos en **Non-Null Count** y el tipo de dato en **Dtype** para cada una de ellas.
@@ -706,16 +606,11 @@ Con `info()` se puede ver:
 df.info()
 ```
 
-Note que utilizando `columns` e `index` se obtiene parte de esta información:
+Note que utilizando `columns` se obtienen los nombres de las columnas:
 
 ```{python}
 # Nombre de cada columna
 df.columns
-```
-
-```{python}
-# índice
-df.index
 ```
 
 \
@@ -851,7 +746,7 @@ df[['edad']].mean()
 
 A la hora de modificar un DataFrame, tenemos distintas posibilidades:\
 
-- Cambiar la estructura del mismo, como los nombres de las columnas y de los índices,
+- Cambiar la estructura del mismo, como los nombres de las columnas,
 - Agregar una nueva filas o columna
 - Reemplazar un dato en una determinada posición.
 
@@ -862,8 +757,8 @@ A continuación, se enumeran distintos métodos para llevar a cabo estos cambios
 | `rename()` | Renombra las columnas |
 | `insert()` | Agrega columnas |
 | `drop()` | Elimina columnas y filas |
-| `loc[fila]` | Agrega una fila en un índice dado |
-| `loc[fila, columna]` | Modifica un valor particular dado un índice y una columna |
+| `loc[fila]` | Agrega una fila nueva |
+| `loc[fila, columna]` | Modifica un valor particular, dada su fila y su columna |
 | `map()` | Busca un valor dado en una columna y lo reemplaza |
 | `replace()` | Reemplaza un valor dado en una columna |
 
