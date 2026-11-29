@@ -27,7 +27,7 @@ import numpy as np
 ```
 
 :::{.callout-note}
-En nuestro caso, la instalación no es necesaria, ya que vamos a utilizar Google Colab, pero en caso de usar otro IDE (como por ejemplo, Visual Studio Code), se realiza desde el símbolo del sistema (o en inglés: "Command Prompt", o terminal o consola), corriendo: `pip install –nombre_de_biblioteca` o similares.
+En nuestro caso, la instalación no es necesaria, ya que vamos a utilizar Google Colab, pero en caso de usar otro IDE (como por ejemplo, Visual Studio Code), se realiza desde el símbolo del sistema (o en inglés: "Command Prompt", o terminal o consola), corriendo: `pip install nombre_de_biblioteca` o similares.
 :::
 
 ## Adaptaciones para Colab
@@ -48,7 +48,7 @@ Como ya se mencionó anteriormente, para utilizarse se debe instalar e importar.
 import numpy as np
 ```
 
-NumPy incorpora una estructura de datos propia llamados **arrays** que es similar a la lista de Python, pero puede almacenar y operar con datos de manera mucho más eficiente: **el procesamiento de los arrays es hasta 50 veces más rápido**. Esta diferencia de velocidad se debe, en parte, a que **los arrays contienen datos homogéneos**, a diferencia de las listas que pueden contener distintos tipos de datos dentro.
+NumPy incorpora una estructura de datos propia llamada **array**, que es similar a la lista de Python, pero puede almacenar y operar con datos de manera mucho más eficiente: **procesar un array suele ser mucho más rápido que procesar una lista**. Esto se debe a que **todos los elementos de un array son del mismo tipo** y se guardan uno al lado del otro en la memoria, y a que NumPy los recorre con código ya compilado (escrito en C), sin un `for` de Python. Las listas, en cambio, pueden contener datos de distintos tipos.
 
 ### **Arrays**
 
@@ -149,83 +149,15 @@ print('Los elementos de la primera fila, columnas 0 y 1: ', matriz[0, 0:2])
 print('Los elementos de la segunda columna, filas 0 y 1: ', matriz[0:2, 1])
 ```
 
-#### Modificar arrays
+#### Ordenar arrays
 
-De forma similar a lo aprendido con las listas de Python, se pueden modificar los arrays utilizando ciertas funciones. Para entender y aplicar las mismas, definamos un vector llamado a:
+Para ordenar los elementos de un array se usa `np.sort()`. A diferencia del método `sort()` de las listas, no modifica el array original: devuelve un array nuevo, con los elementos ordenados de forma ascendente.
 
 ```{python}
 a = np.array([2, 1, 5, 3, 7, 4, 6, 8])
 
-print(a)
-```
-
-##### Insert
-
-Se puede insertar una fila (`axis = 0`) o una columna (`axis = 1`) en una determinada posición. Para este ejemplo, primero creamos una matriz:
-
-```{python}
-matriz_ejemplo = np.array([[2, 1, 5, 3], [7, 4, 6, 8]])
-print(matriz_ejemplo)
-```
-
-```{python}
-# Agregar fila de cincos en posición 1:
-print(np.insert(matriz_ejemplo, 1, 5, axis=0))
-```
-
-A la función `insert()`, se le debe indicar: \
-
-- El array que se desea modificar \
-- La posición de la fila o columna que se desea agregar \
-- Los valores a insertar. **¡Ojo con las dimensiones!** Para el ejemplo anterior, matriz_ejemplo tenía 2 filas, por lo que se debe agregar una columna con 2 elementos o una fila con 4. \
-- El eje que se agrega: una fila (axis = 0) o una columna (axis = 1) \
-
-```{python}
-# Agregar columna de cincos en posición 1:
-print(np.insert(matriz_ejemplo, 1, 5, axis=1))
-```
-
-O lo que es equivalente:
-
-```{python}
-# Agregar columna de cincos en posición 1:
-print(np.insert(matriz_ejemplo, 1, [5, 5], axis=1))
-```
-
-##### Append y Delete
-
-También podríamos agregar una fila o una columna utilizando `append()` al final, como ocurría con las listas:
-
-```{python}
-# Agregar una última fila
-a_modificada = np.append(matriz_ejemplo, [[1, 2, 3, 4]], axis=0)
-print(a_modificada)
-```
-
-O eliminarlas con `delete()`
-
-```{python}
-# Eliminar la fila de la posición 2.
-print(np.delete(a_modificada, 2, axis=0))
-```
-
-##### Concatenate y Sort
-
-Finalmente, podemos concatenar arrays, como los siguientes:
-
-```{python}
-a = np.array([2, 1, 5, 3])
-b = np.array([7, 4, 6, 8])
-
-# Concatenar a y b:
-c = np.concatenate((a, b))
-print(c)
-```
-
-Y ordenar los elementos de un array como numérico o alfabético, ascendente o descendente.
-
-```{python}
-print(np.sort(c))
+print(np.sort(a))
+print(a) # a no cambió
 ```
 
 ### Operaciones aritméticas utilizando **array**
@@ -347,35 +279,6 @@ resultado_2 = a * 2
 print("Usando un escalar b = 2:", resultado_2)
 ```
 
-#### Logaritmo:
-
-NumPy provee funciones para los logaritmos de base 2, 10 y e:
-
-| Base | Función |
-| --- | --- |
-| 2 | `log2()` |
-| 10 | `log10()` |
-| e | `log()` |
-
-Por ejemplo:
-
-```{python}
-# Ejemplo log2()
-print("Logaritmo base 2:", np.log2([2, 4, 8, 16]))
-# Ejemplo log10()
-print("Logaritmo base 10:", np.log10([10, 100, 1000, 10000]))
-# Ejemplo log()
-print("Logaritmo base e:", np.log([1, np.e, np.e**2]))
-```
-
-::: {.callout-note}
-Note que el número de Euler o número e es una constante incluida en NumPy como: `np.e`
-:::
-
-```{python}
-np.e
-```
-
 :::{.callout-note collapse="true"}
 #### Funciones trigonométricas (opcional)
 Esta parte del apunte es opcional, es decir, no se evalúa en los exámenes.
@@ -405,7 +308,7 @@ print(np.arcsin(1))
 print("Coseno de π:", np.cos(np.pi))
 
 # Ejemplo de arcocoseno
-print("Arcoseno de -1:", np.arccos(-1))
+print("Arcocoseno de -1:", np.arccos(-1))
 ```
 
 ```{python}
@@ -481,7 +384,7 @@ print("Determinante de la matriz 1: \n", np.linalg.det(matriz_1))
 ```
 
 ::: {.callout-note}
-Note que así como existen constantes numéricas, existen las matrices particulares como las compuestas por ceros `np.zeros()`, por unos `np.ones()` y la matriz identidad `np.eyes`.
+Note que así como existen constantes numéricas, existen las matrices particulares como las compuestas por ceros `np.zeros()`, por unos `np.ones()` y la matriz identidad `np.eye()`.
 :::
 
 ```{python}
@@ -558,7 +461,7 @@ Pandas incorpora dos estructuras de datos nuevas llamadas: **Series** y **DataFr
 Una **serie** es un vector capaz de contener cualquier tipo de dato, como por ejemplo, números enteros o decimales, strings, objetos de Python, etc.
 
 #### Creación de una Serie
-Para crearlas, se puede partir de un escalar, una lista, un diccionario, etc., utilizando `pd.Serie()`:
+Para crearlas, se puede partir de un escalar, una lista, un diccionario, etc., utilizando `pd.Series()`:
 
 ```{python}
 # Crear serie partiendo de una lista:
@@ -638,22 +541,20 @@ df = pd.read_csv('estudiantes.csv', sep=';')
 
 Para crear un dataframe a partir de datos en vez de archivos, se utiliza `DataFrame()` y se ingresan diferentes estructuras como arrays, diccionarios, listas, series u otros dataframes.
 
-En el siguiente ejemplo, se crea un Dataframe partiendo de un diccionario llamado `data` para las columnas y de una lista `label` para el índice:
+En el siguiente ejemplo, se crea un DataFrame partiendo de un diccionario llamado `data`: cada clave es el nombre de una columna y cada lista, sus valores.
 
 ```{python}
 data = {'columna_1': ['a', 'b', 'c', 'd', 'e', 'f'],
         'columna_2': [2.5, 3, 0.5, None, 5, None],
         'columna_3': [1, 3, 2, 3, 2, 3]}
 
-labels = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']
-
-df = pd.DataFrame(data, index=labels)
+df = pd.DataFrame(data)
 df
 ```
 
-Lo que vemos acá es el output de ejecutar el código de arriba en una celda: una tabla donde tenemos 3 columnas, y el índice de cada fila son los elementos de la lista `labels`.
+Lo que vemos acá es el output de ejecutar el código de arriba en una celda: una tabla con 3 columnas. A la izquierda, Pandas numera las filas desde 0.
 
-En vez de tener un valor `None`, Pandas lo recibe y lo transforma en `NaN`, que significa "Not a Number". Esto es muy útil para trabajar con datos faltantes, ya que Pandas nos permite realizar operaciones con ellos sin que nos de error (a diferencia de Python).
+En vez de tener un valor `None`, Pandas lo recibe y lo transforma en `NaN`, que significa "Not a Number" y representa un dato faltante. Esto es muy útil, porque Pandas puede operar con columnas que tienen datos faltantes: por ejemplo, al calcular un promedio, ignora los `NaN`. En Python, en cambio, sumar `None` y un número da `TypeError`.
 
 #### Atributos y descripción de un Dataframe
 
@@ -663,9 +564,9 @@ A continuación, se observa una tabla con métodos que nos permiten conocer las 
 | --- | --- |
 | `.info()` | Resume la información del DataFrame |
 | `.shape` | Devuelve una tupla con el número de filas y columnas |
-| `.size` | Número de elementos, aunque también puede usarse `len` |
+| `.size` | Número de elementos (filas por columnas) |
+| `len(df)` | Número de filas |
 | `.columns` | Lista con los nombres de las columnas |
-| `.index` | Lista con los nombres de las filas |
 | `.head()` | Muestra las primeras filas |
 | `.tail()` | Muestra las últimas filas |
 | `.describe()` | Brinda métricas de las columnas numéricas |
@@ -673,7 +574,7 @@ A continuación, se observa una tabla con métodos que nos permiten conocer las 
 Para ejemplificar los métodos y las funciones de Pandas, usaremos el **DataFrame df** definido en el siguiente bloque de código.
 
 ```{python}
-data = {'nombre': ['José Martínez', 'Rosa Díaz', 'Javier Garcíaz', 'Carmen López', 'Marisa Collado', 'Antonio Ruiz', 'Antonio Fernández',
+data = {'nombre': ['José Martínez', 'Rosa Díaz', 'Javier García', 'Carmen López', 'Marisa Collado', 'Antonio Ruiz', 'Antonio Fernández',
                    'Pilar González', 'Pedro Tenorio', 'Santiago Manzano', 'Macarena Álvarez', 'José Sanz', 'Miguel Gutiérrez', 'Carolina Moreno'],
         'edad': [18, 32, 24, 35, 46, 68, 51, 22, 35, 46, 53, 58, 27, 20],
         'genero': ['H', 'M', 'H', 'M', 'X', 'H', 'H', 'M', 'H', 'X', 'M', 'H', 'H', 'M'],
@@ -693,11 +594,11 @@ Muchas veces no vamos a querer modificar el dataframe original, pero sí vamos a
 Editar un dataframe creado *a partir de un archivo*, no modifica el archivo en sí. Sólo los datos que tenemos en memoria.
 :::
 
-##### Info, dtypes, columns e index
+##### Info y columns
 
 Con `info()` se puede ver:
 
-- el índice en la primera línea, que es un rango de 0 a 13
+- la cantidad de filas en la primera línea: 14, numeradas de 0 a 13
 - el número total de columnas en la segunda línea
 - el uso de la memoria en la última
 - una tabla con los nombres de las columnas en **Column**, la cantidad de valores no nulos en **Non-Null Count** y el tipo de dato en **Dtype** para cada una de ellas.
@@ -706,16 +607,11 @@ Con `info()` se puede ver:
 df.info()
 ```
 
-Note que utilizando `columns` e `index` se obtiene parte de esta información:
+Note que utilizando `columns` se obtienen los nombres de las columnas:
 
 ```{python}
 # Nombre de cada columna
 df.columns
-```
-
-```{python}
-# índice
-df.index
 ```
 
 \
@@ -732,6 +628,13 @@ df.shape
 ```{python}
 # Número de elementos del DataFrame
 df.size
+```
+
+Si sólo queremos saber cuántas filas tiene, usamos `len(df)`:
+
+```{python}
+# Número de filas del DataFrame
+len(df)
 ```
 
 \
@@ -760,25 +663,29 @@ Por otro lado, `describe()` devuelve un resumen descriptivo de las columnas de v
 df.describe()
 ```
 
-Estas métricas podrían obtenerse de forma puntual (tanto para todo el DataFrame como para sólo una columna) utilizando funciones determinadas, como:\
+Estas métricas también pueden obtenerse de forma puntual con funciones como:
 
 - `count()`: contabiliza los valores no nulos
 - `mean()`: promedio
 - `min()`: valor mínimo
 - `max()`: valor máximo
 
-Por ejemplo:
+En la materia las usamos sobre columnas numéricas, como "edad" o "peso" (más abajo vemos cómo elegir una columna con `df['columna']`): por ejemplo, `mean()` sobre una columna de texto da error. `count()` es la excepción, porque sólo cuenta: sirve para cualquier columna. Por ejemplo:
 
 ```{python}
 df.count()
 ```
 
 ```{python}
-df.min()
+df['edad'].mean()
 ```
 
 ```{python}
-df.max()
+df['peso'].min()
+```
+
+```{python}
+df['peso'].max()
 ```
 
 #### Accediendo a filas de un DataFrame
@@ -786,7 +693,7 @@ df.max()
 Finalmente, como ocurre con las series, para acceder a los elementos de un DataFrame se puede indicar la posición o el nombre de la fila o columna.
 
 Para acceder a una fila en particular, utilizamos `iloc[]`.
-Podemos pasarle a `iloc` un entero, una lista de enteros, un rango de números (que indican las posiciones) o directamente el valor del índice.
+`iloc` usa el índice _posicional_: la posición de la fila, empezando en 0, como en las listas. Podemos pasarle un entero, una lista de enteros o un rango de posiciones.
 
 ```{python}
 # Mostrar la fila de posición 0, usando doble corchete [[]]
@@ -826,24 +733,34 @@ df.head(3)
 
 A veces no queremos sólo acceder a filas, sino a columnas. Por ejemplo, para calcular sumas, promedios, máximos o mínimos, etc.
 
-Para acceder a una **columna** se pueden utilizar una lista con los nombres de las columnas que se quieren mostrar: `DataFrame[[columna1, columna2]]`.
+Para acceder a **una columna** usamos su nombre entre corchetes: `df['columna']`. El resultado es una Serie.
 
 ```{python}
-# Mostrar la columna "nombre"
+# Mostrar la columna "nombre", como Serie
+df['nombre']
+```
+
+Con doble corchete, `df[['columna']]`, le pasamos una lista de columnas y el resultado es un DataFrame. Así podemos elegir una o varias columnas:
+
+```{python}
+# Mostrar la columna "nombre", como DataFrame
 df[['nombre']]
 ```
 
-<br>
-
 ```{python}
-# Mostrar más de una columna: "nombre" y "edad":
+# Mostrar más de una columna: "nombre" y "edad"
 df[['nombre', 'edad']]
 ```
 
-De esta forma, podríamos hacer algo así:
+La diferencia se nota al hacer cuentas: con corchete simple, el promedio es un número; con doble corchete, es una Serie con el promedio de cada columna elegida.
 
 ```{python}
-# calculamos el promedio para los valores de la columna 'edad'
+# Promedio de la columna 'edad': un número
+df['edad'].mean()
+```
+
+```{python}
+# Con doble corchete: una Serie con el promedio de cada columna
 df[['edad']].mean()
 ```
 
@@ -851,7 +768,7 @@ df[['edad']].mean()
 
 A la hora de modificar un DataFrame, tenemos distintas posibilidades:\
 
-- Cambiar la estructura del mismo, como los nombres de las columnas y de los índices,
+- Cambiar la estructura del mismo, como los nombres de las columnas,
 - Agregar una nueva filas o columna
 - Reemplazar un dato en una determinada posición.
 
@@ -862,9 +779,9 @@ A continuación, se enumeran distintos métodos para llevar a cabo estos cambios
 | `rename()` | Renombra las columnas |
 | `insert()` | Agrega columnas |
 | `drop()` | Elimina columnas y filas |
-| `loc[fila]` | Agrega una fila en un índice dado |
-| `loc[fila, columna]` | Modifica un valor particular dado un índice y una columna |
-| `map()` | Busca un valor dado en una columna y lo reemplaza |
+| `loc[fila]` | Agrega una fila nueva |
+| `loc[fila, columna]` | Modifica un valor particular, dada su fila y su columna |
+| `map()` | Reemplaza los valores de una columna según un diccionario |
 | `replace()` | Reemplaza un valor dado en una columna |
 
 <br>
@@ -913,7 +830,7 @@ De manera similar, se puede crear la columna **dni** sin utilizar `insert()`, us
 
 ```{python}
 df_copy = df.copy() # Hacemos una copia, para que no nos afecte el original
-dni = [12345678, 23456789, 34567890, 45678901, 56789012, 67890123, 78901234, 89012345, 90123456, 12345678, 23456789, 34567890, 45678901, 56789012]
+dni = [12345678, 23456789, 34567890, 45678901, 56789012, 67890123, 78901234, 89012345, 90123456, 13579246, 24681357, 35792468, 46813579, 57924681]
 df_copy["dni"] = dni
 df_copy.head()
 ```
@@ -922,39 +839,42 @@ Por lo que vemos que no es indispensable usar `insert` para poder agregar una nu
 
 <br>
 
-Para eliminar una fila `(axis=0)` o columna `(axis=1)`, se utiliza `drop()`:
+Para eliminar una fila `(axis=0)` o columna `(axis=1)`, se utiliza `drop()`. En estos ejemplos lo hacemos sobre la copia, `df_copy`, para que `df` no cambie:
 
 ```python
-# Elimino una columna llamada "direccion". También podría hacer: `del df["direccion"]`
-df = df.drop('direccion', axis=1)
+# Elimino la columna "direccion" de la copia. También podría hacer: `del df_copy["direccion"]`
+df_copy = df_copy.drop('direccion', axis=1)
 ```
 
 <br>
 
 ```python
-# Elimino la fila 14
-df = df.drop(14, axis=0)
+# Elimino la fila 13 (la última) de la copia
+df_copy = df_copy.drop(13, axis=0)
 ```
 
 #### Insertar filas
 
-Para agregar una nueva fila, se utiliza `loc[]`, que nos pide indicar el índice y los valores de la misma. Para ello, creamos una lista llamada **nueva_fila** con valores para cada columna del DataFrame.
-
+Para agregar una nueva fila al final, se utiliza `loc[]` con un número de fila que todavía no existe. Para ello, creamos una lista llamada **nueva_fila** con valores para cada columna del DataFrame.
 
 ```{python}
 # Valores de la nueva fila
-nueva_fila = ['Carlos Rivas', 30, 'H', "CABA", 70.0, 1.75, 203.0, 22]
+nueva_fila = ['Carlos Rivas', 30, 'H', "CABA", 70.0, 1.75, 203.0, 22.86]
 
 # Insertamos al final del DataFrame
-largo = len(df.index) # o también: largo = df.shape[0], para obtener la cantidad de filas
+largo = len(df) # la cantidad de filas: 14
 df.loc[largo] = nueva_fila
 df.tail() # Para ver que se agregó al final
 ```
 
-:::{.callout-note collapse="true"}
-### ¿Por qué usamos 'len' arriba?
-A diferencia de las listas en Python, podemos agregar una fila en una posición que no existe aún. Por eso arriba pudimos hacer `df.loc[largo]`.
-:::
+Esto funciona porque las filas de `df` están numeradas de 0 a 13, sin huecos: `len(df)` es 14, un número que todavía no se usó. Pero si antes borramos filas con `drop()`, la numeración puede tener huecos, y `len(df)` puede ser el número de una fila que ya existe: `loc` la reemplazaría en vez de agregar una nueva.
+
+La forma segura, que funciona siempre, es `pd.concat()`. Convertimos la fila nueva en un DataFrame de una fila, con las mismas columnas, y lo pegamos al final. `ignore_index=True` vuelve a numerar todas las filas desde 0:
+
+```python
+fila = pd.DataFrame([nueva_fila], columns=df.columns)
+df = pd.concat([df, fila], ignore_index=True)
+```
 
 #### Modificar un valor
 
@@ -967,7 +887,7 @@ df.head()
 
 <br>
 
-Para transformar los valores de una columna entera, podemos utilizar `map()` pasando un diccionario del estilo `{valor_viejo: valor_nuevo}`. Por ejemplo, modificar la columna "genero" reemplazando "H" por "M", "M" por "F":
+Para transformar los valores de una columna entera, podemos utilizar `map()` pasando un diccionario del estilo `{valor_viejo: valor_nuevo}`. Cada valor se reemplaza por el que indica el diccionario, y los que no están en el diccionario quedan como `NaN`: por eso incluimos `'X': 'X'`, aunque no cambie. Por ejemplo, modificar la columna "genero" reemplazando "H" por "M", "M" por "F":
 
 ```{python}
 df['genero'] = df['genero'].map({'H': 'M', 'M': 'F', 'X': 'X'})
@@ -996,7 +916,7 @@ df[ df['edad'] < 40 ]
 ```
 
 <br>
-Cuando se requieren múltiples condiciones, se puede adicionar usando símbolos como `&` para **and** y `|` para **or**. Por ejemplo:
+Cuando se requieren múltiples condiciones, se puede adicionar usando símbolos como `&` para **and** y `|` para **or**. Usamos `&` y `|` en lugar de `and` y `or` porque comparan fila por fila: `and` y `or` esperan un único `True` o `False`, y con una columna entera dan error. Los paréntesis alrededor de cada condición son obligatorios, porque Python resuelve `&` y `|` antes que `<` o `==`. Por ejemplo:
 
 ```{python}
 # Seleccionar aquellas personas de genero femenino y menores de 40 años:
@@ -1128,7 +1048,7 @@ Existen pros y contras de la manipulación de archivos con Pandas, en comparaci�
 - Usá **`open()` con lectura línea por línea** cuando el archivo sea muy grande y no entre en memoria, o cuando necesites un control más fino sobre el procesamiento.
 :::
 
-Una vez creado nuestro "DataFrame" (en unos momentos definiremos qué es un DataFrame) a partir de un archivo CSV con Pandas, podemos simplemente manipularlo con la biblioteca.
+Una vez creado nuestro DataFrame a partir de un archivo CSV con Pandas, podemos simplemente manipularlo con la biblioteca.
 
 ### Manejo de errores en Pandas
 
@@ -1223,7 +1143,7 @@ def copiar_notas_alumno(archivo_entrada, dni_buscado):
 Ejemplo de uso:
 
 ```python
-filtrar_notas_alumno('alumnos.csv', 12345678)
+copiar_notas_alumno('alumnos.csv', 12345678)
 ```
 
 #### Explicación de cada paso
@@ -1367,7 +1287,7 @@ plt.show()
 
 #### Gráficos de Barras
 
-El gráfico de barras permite visualizar proporciones, comparando dos o más valores entre sí. Para crearlo, se utiliza la función `bar()`, la cual primero recibe, en primer lugar, las etiquetas de las barras que se van a mostrar y en segundo lugar, la altura correspondiente a cada una de estas barras.
+El gráfico de barras permite comparar cantidades entre distintas categorías. Para crearlo, se utiliza la función `bar()`, la cual primero recibe, en primer lugar, las etiquetas de las barras que se van a mostrar y en segundo lugar, la altura correspondiente a cada una de estas barras.
 
 En el caso de este tipo de gráfico, **no hace falta que los valores de las etiquetas sean numéricos**.
 
@@ -1389,9 +1309,9 @@ plt.show()
 
 #### Gráfico de torta
 
-Finalmente, tenemos el gráfico de torta. El gráfico de torta, como el de barras, permite visualizar y comparar proporciones pero de manera circular y como partes de un todo.
+Finalmente, tenemos el gráfico de torta. El gráfico de torta permite visualizar proporciones: cómo se reparte un total, mostrando cada valor como una parte del todo.
 
-Para crearlo, se utiliza la función `pie()`, que recibe los valores de las porciones y las etiquetas de cada una. Para las etiquetas, se debe indicar la variable `label`, y si además queremos que se muestren los porcentajes, se puede utilizar `autopct='%1.1f%%'`. `'%1.1f%%'` significa que se mostrará un decimal y el símbolo de porcentaje.
+Para crearlo, se utiliza la función `pie()`, que recibe los valores de las porciones y las etiquetas de cada una. Para las etiquetas, se debe indicar el parámetro `labels`, y si además queremos que se muestren los porcentajes, se puede utilizar `autopct='%1.1f%%'`. `'%1.1f%%'` significa que se mostrará un decimal y el símbolo de porcentaje.
 
 ```{python}
 peso = [340, 115, 200, 200, 270]
@@ -1549,20 +1469,7 @@ ax.set_title("Mascotas")
 plt.show()
 ```
 
-:::{.callout-note collapse="true"}
-#### ¿Qué pasa si nuestros labels no llegan a verse? (opcional)
-Puede pasar, sobre todo si tenemos muchos datos con nombres largos, que nuestros labels no lleguen a verse de forma correcta si los presentamos de forma horizontal.\
-Por ejemplo:
-
-<img src="./imgs/unidad_6/matplotlib_labels_horizontales.png" width="300" />
-
-En esos casos, podemos pedirle a matplotlib que los presente de forma vertical, para que no se superpongan. Para eso, usamos `xticks()` y `rotation`: `plt.xticks(rotation=90)`.\
-El ángulo de rotación se mide en grados, por lo que `rotation=90` significa que se rotarán 90 grados. De esta forma, los labels se presentarán de forma vertical. Podríamos también usar otro ángulo, y se mostrarían los labels de forma inclinada.\
-Esta es la forma en que se visualizan los datos con los labels rotados:
-
-<img src="./imgs/unidad_6/matplotlib_labels_rotados.png" width="300" />
-
-:::
+Si los nombres de las barras son largos y se pisan entre sí, en el Bonus Track, en "Girando los labels", vemos cómo rotarlos.
 
 ### Bonus Track: Personalización (opcional)
 
@@ -1586,13 +1493,21 @@ Como dijimos más arriba, las figuras pueden ser personalizadas de muchas manera
 
 #### Girando los labels
 
-No siempre nuestros labels van a tener todo el espacio disponible para mostrarse de forma correcta.
+Puede pasar, sobre todo si tenemos muchos datos con nombres largos, que los labels del eje x no entren y se pisen entre sí:
 
-![Los labels son muy grandes y no hay espacio para mostrarlos correctamente](./imgs/unidad_6/pbi_wrong.png)
+<img src="./imgs/unidad_6/matplotlib_labels_horizontales.png" width="300" />
 
-Podemos darle un *ángulo* a los labels usando `xticks`: `plt.xticks(rotation=90)`. El valor que le pasemos indica el ángulo de rotación que le vamos a dar a los labels. De esta forma, no se pisan.
+Para que no se pisen, los rotamos con `ax.tick_params(axis='x', labelrotation=90)`, igual que el resto de las personalizaciones, sobre `ax`. El valor de `labelrotation` es el ángulo de rotación en grados: con 90 los labels quedan verticales, y con otro ángulo, inclinados.
 
-![Los labels presentan un ángulo de 90 grados](./imgs/unidad_6/pbi_ok.png)
+```{python}
+nombres = ['Bola de Nieve', 'Jerry', 'Hueso', 'Señor Bigotes', 'Pelusa Dorada']
+edades = [2.5, 3, 7, 4, 1]
+
+fig, ax = plt.subplots()
+ax.bar(nombres, edades)
+ax.tick_params(axis='x', labelrotation=90) # rotamos 90 grados los labels del eje x
+plt.show()
+```
 
 #### Cambiando colores y estilos
 
