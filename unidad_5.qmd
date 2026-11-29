@@ -507,6 +507,17 @@ Como se ve en el ejemplo se "envuelve" la operación que puede generar ese tipo 
 Es **extremadamente importante** que el bloque `try` **sólo tenga dentro** la porción de código que **tiene posibilidad de romper**. No es correcto colocar todo nuestro código dentro del try, porque si tenemos varios posibles puntos de falla, deberían tratarse por separado. Adicionalmente, es una mala práctica tener demasiado código dentro de un bloque try, cuando es innecesario.
 :::
 
+Con archivos, `try` y `with` se combinan bien: `try` atrapa el error si el archivo no existe y `with` garantiza que, si se llegó a abrir, se cierre.
+
+``` python
+try:
+  with open("notas.txt") as archivo:
+    líneas = archivo.readlines()
+except FileNotFoundError:
+  print("No se encontró el archivo notas.txt")
+  líneas = []
+```
+
 ### Validaciones
 Las validaciones son técnicas que permiten asegurar que los valores con los que se vaya a
 operar estén dentro de determinado conjunto de posibilidades o que tengan ciertas características.
