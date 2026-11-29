@@ -25,6 +25,37 @@ const conMaterias = (bloques) =>
     ])
   );
 
+// Cada bloque de la Unidad 5 arranca con los archivos que usa su paso (archivos del paso), siempre
+// iguales: así el resultado no depende de qué bloques se corrieron antes.
+const ARCHIVOS_U5 = {
+  "alumnos.txt": "línea número 0 \nlínea número 1 \nlínea número 2 \nlínea número 3 \nlínea número 4 \n",
+  "poema.txt":
+    "En un lugar de la Mancha,\nde cuyo nombre no quiero acordarme,\nno ha mucho tiempo que vivía un hidalgo\nde los de lanza en astillero.\n",
+  "alumnos_nuevo.txt": "línea número 0 \nlínea número 1 \nlínea número 2 \nlínea número 3 \nlínea número 4 \n",
+  "registro.txt":
+    "inicio del sistema\nerror: no se encontró la impresora\nusuario conectado\nerror: sin conexión a internet\nfin del día\n",
+  "resultado.txt": "Total de palabras: 13",
+  "texto.txt": "Hola mundo\nEste es un archivo de prueba\ncon varias líneas de texto\n",
+};
+
+// Los ejemplos del apunte usan ruta_archivo o ruta_archivo_nuevo sin definirlas en el mismo bloque.
+const conVariable = (definicion, bloques) =>
+  Object.fromEntries(bloques.map((bloque) => [bloque, `${definicion}\n${bloque}`]));
+const conRuta = (bloques) => conVariable('ruta_archivo = "alumnos.txt"', bloques);
+const conRutaNueva = (bloques) => conVariable('ruta_archivo_nuevo = "alumnos_nuevo.txt"', bloques);
+
+// Los ejemplos de contar_palabras sólo definen la función; en el modo guiado también la llaman,
+// para que se vea el archivo que escribe.
+const CONTAR_PALABRAS_1 =
+  "# Abrimos el archivo de texto\ndef contar_palabras(ruta_texto): # La función puede recibir \"texto.txt\"\n  archivo = open(ruta_texto, 'r')\n  lineas = archivo.readlines()\n  archivo.close()\n\n  # Contamos las palabras de cada línea\n  total_palabras = 0\n  for linea in lineas:\n    palabras = linea.strip('\\n').split(\" \")\n    total_palabras += len(palabras)\n\n  # Guardamos el resultado en un nuevo archivo\n  ruta_archivo_resultado = \"resultado.txt\"\n  archivo = open(ruta_archivo_resultado, 'w')\n  archivo.write(f\"Total de palabras: {total_palabras}\")\n  archivo.close()";
+const CONTAR_PALABRAS_2 =
+  "# Abrimos el archivo de texto\ndef contar_palabras(ruta_texto): # La función puede recibir \"texto.txt\"\n  with open(ruta_texto, 'r') as archivo: # usamos with open\n    contenido = archivo.read()\n\n  # Contamos las palabras del contenido completo\n  palabras = contenido.split()\n  total_palabras = len(palabras)\n\n  # Guardamos el resultado en un nuevo archivo\n  ruta_archivo_resultado = \"resultado.txt\"\n  with open(ruta_archivo_resultado, 'w') as archivo_destino:\n    archivo_destino.write(f\"Total de palabras: {total_palabras}\")";
+const conLlamadaAContarPalabras = (bloques) =>
+  Object.fromEntries(bloques.map((bloque) => [bloque, `${bloque}\n\ncontar_palabras("texto.txt")`]));
+
+const LEER_LINEA_POR_LINEA =
+  "archivo = open(ruta_archivo)\nlinea = archivo.readline()\n\nwhile linea != '':\n  # hacer algo con la línea\n  linea = archivo.readline()\n\narchivo.close()";
+
 // Los archivos con los que arrancan los bloques de un paso. null si la unidad no trabaja con archivos.
 export function archivosDelPaso(unidad, paso) {
   if (!unidad.archivos) return null;
@@ -679,6 +710,133 @@ export const PLAN = {
           "Para terminar la unidad, resolvé los ejercicios 1 al 16 de Diccionarios (4.3) y los 4 de Evaluación de Código (4.4) de la Guía 4.",
           "guias/_guia_4.qmd",
           "diccionarios"
+        ),
+      ],
+    },
+    {
+      id: "u5",
+      numero: 5,
+      yaVieronVariables: true,
+      titulo: "Entrada y Salida",
+      fuente: "unidad_5.qmd",
+      video: "https://www.youtube.com/watch?v=N5n6sLInUNw&list=PLREanPs7CWgiFL9S_hgejGLMfZ-6eY95c",
+      archivos: ARCHIVOS_U5,
+      pasos: [
+        lectura(
+          "leer",
+          "Abrir y leer archivos",
+          [{ id: "archivos", soloIntro: true }, { id: "abriendo-un-archivo" }, { id: "leyendo-un-archivo" }],
+          {
+            archivos: ["alumnos.txt", "poema.txt"],
+            bloquesReemplazados: conRuta([LEER_LINEA_POR_LINEA]),
+          }
+        ),
+        chequeo("chequeo-readline", "Chequeo rápido", [
+          pregunta(
+            "Un archivo tiene 3 líneas. Lo abrimos y llamamos a readline() 4 veces.\n\n¿Qué devuelve la cuarta llamada?",
+            ["None", "Da un error", "'' (una cadena vacía)"],
+            2,
+            "Cuando no quedan líneas, readline() devuelve la cadena vacía. Por eso el ciclo de lectura se repite mientras linea != ''."
+          ),
+          pregunta(
+            "Un archivo tiene millones de líneas y pesa mucho. ¿Qué conviene usar para leerlo?",
+            ["readlines(), que lo carga entero en una lista", "read(), que lo carga entero en un string", "readline(), dentro de un ciclo"],
+            2,
+            "readline() lee de a una línea, así que nunca tiene el archivo completo en memoria."
+          ),
+          pregunta(
+            "¿Qué devuelve readlines()?",
+            ["Un único string con todo el archivo", "Una lista con un string por cada línea", "Sólo la primera línea del archivo"],
+            1,
+            "readlines() lee todo el archivo y devuelve una lista: cada elemento es un renglón. Un único string es lo que devuelve read()."
+          ),
+        ]),
+        lectura("escribir", "Escribir archivos", [
+          { id: "escribiendo-en-un-archivo" },
+          { id: "tipos-de-acceso" },
+          { id: "cómo-conviene-escribir" },
+        ],
+          {
+            archivos: ["alumnos_nuevo.txt", "registro.txt"],
+            bloquesReemplazados: conRutaNueva([
+              "archivo = open(ruta_archivo_nuevo, 'r')\nlineas = archivo.readlines()\narchivo.close()\n\nfor linea in lineas:\n  # hacer algo con la línea\n  print(linea)\n",
+              "archivo = open(ruta_archivo_nuevo, 'a')\narchivo.write(\"línea número 5 \\n\") # agrega una nueva línea al final del archivo\narchivo.close()",
+            ]),
+          }
+        ),
+        chequeo("chequeo-w", "Chequeo rápido", [
+          pregunta(
+            "notas.txt tiene una línea: \"hola\".\n\narchivo = open(\"notas.txt\", \"w\")\narchivo.close()\n\n¿Cómo queda notas.txt?",
+            ["Vacío", "Sigue diciendo \"hola\"", "Da un error, porque no se escribió nada"],
+            0,
+            "El modo 'w' borra el contenido del archivo apenas se abre, aunque después no se escriba nada. Para agregar al final sin borrar se usa 'a'."
+          ),
+          pregunta(
+            "notas.txt tiene una línea: \"hola\".\n\narchivo = open(\"notas.txt\", \"a\")\narchivo.write(\"chau\\n\")\narchivo.close()\n\n¿Cómo queda notas.txt?",
+            ["hola y chau, en dos líneas", "Sólo chau", "holachau"],
+            0,
+            "El modo 'a' agrega al final del archivo, sin borrar lo que ya tenía."
+          ),
+          pregunta(
+            "archivo = open(\"numeros.txt\", \"w\")\narchivo.write(\"uno\")\narchivo.write(\"dos\")\narchivo.close()\n\n¿Cómo queda numeros.txt?",
+            ["uno y dos, en dos líneas", "unodos, en una sola línea", "uno dos, separados por un espacio"],
+            1,
+            "write no agrega saltos de línea: si queremos uno, hay que escribir \\n."
+          ),
+        ]),
+        lectura("cerrar", "Cerrar archivos y ejemplos", [
+          { id: "close" },
+          { id: "ejemplos" },
+          { id: "tipos-de-archivos" },
+          { id: "conclusiones" },
+        ],
+          {
+            archivos: ["alumnos.txt", "resultado.txt", "texto.txt"],
+            bloquesReemplazados: {
+              ...conLlamadaAContarPalabras([CONTAR_PALABRAS_1, CONTAR_PALABRAS_2]),
+              ...conRuta([
+                "archivo = open(ruta_archivo)\nlineas = archivo.readlines()\narchivo.close()",
+                "with open(ruta_archivo) as archivo:\n  lineas = archivo.readlines()\n\n# Acá el archivo ya se cerró solo",
+                "with open(ruta_archivo) as archivo:\n  linea = archivo.readline()\n  while linea != '':\n    # hacer algo con la línea\n    linea = archivo.readline()\n\n# Acá el archivo ya se cerró solo",
+              ]),
+            },
+          }
+        ),
+        lectura("colab", "Archivos en Colab", [{ id: "colab-y-archivos" }]),
+        ejercicios(
+          "guia-5-archivos",
+          "Archivos",
+          "Antes de seguir, resolvé los ejercicios 1 al 18 de Archivos (5.1) de la Guía 5.",
+          "guias/_guia_5.qmd",
+          "archivos"
+        ),
+        lectura("errores", "Manejo de errores", [{ id: "manejo-de-errores" }]),
+        chequeo("chequeo-try", "Chequeo rápido", [
+          pregunta(
+            "try:\n    n = int(\"cuatro\")\nexcept ValueError:\n    n = 0\nprint(n)\n\n¿Qué se imprime?",
+            ["cuatro", "0", "Da un ValueError"],
+            1,
+            "int(\"cuatro\") lanza un ValueError, que el except atrapa: n queda en 0 y el programa sigue."
+          ),
+          pregunta(
+            "¿Qué conviene poner dentro del bloque try?",
+            ["Todo el programa, por las dudas", "Sólo los print", "Sólo la parte del código que puede fallar"],
+            2,
+            "Si el try tiene sólo lo que puede fallar, cada error se trata por separado y queda claro de dónde viene."
+          ),
+          pregunta(
+            "lista = [1, 2]\nprint(lista[5])\n\n¿Qué error se produce?",
+            ["KeyError", "IndexError", "ValueError"],
+            1,
+            "Acceder a una posición que no existe en una lista da IndexError. KeyError es para claves que no existen en un diccionario."
+          ),
+        ]),
+        ejercicios(
+          "guia-5-cierre",
+          "Cierre de la unidad",
+          "Para terminar la unidad, resolvé los 8 ejercicios de Manejo de Errores (5.2) y los 4 de Evaluación de Código (5.3) de la Guía 5.",
+          "guias/_guia_5.qmd",
+          "manejo-de-errores"
         ),
       ],
     },

@@ -144,11 +144,40 @@ test("el bloque de materias del modo guiado termina con un print", () => {
   assert.equal(reemplazo, `${original}\n\nprint(materias)`);
 });
 
+test("los archivos de ejemplo de cada unidad son texto con nombres simples", () => {
+  for (const unidad of PLAN.unidades.filter((u) => u.archivos)) {
+    for (const [nombre, contenido] of Object.entries(unidad.archivos)) {
+      assert.match(nombre, /^[\w.-]+$/, `${unidad.id}: ${nombre}`);
+      assert.equal(typeof contenido, "string", `${unidad.id}: ${nombre}`);
+    }
+  }
+});
+
+test("la Unidad 5 no trae los archivos que sus ejemplos usan para mostrar FileNotFoundError", () => {
+  const archivos = PLAN.unidades.find((u) => u.id === "u5").archivos;
+  assert.ok(!("notas.txt" in archivos));
+  assert.ok(!("archivo_falso.txt" in archivos));
+});
+
 test("archivosDelPaso arma los archivos del paso con el contenido de la unidad", () => {
   const unidad = { archivos: { "a.txt": "uno\n", "b.txt": "dos\n" } };
   assert.deepEqual(archivosDelPaso(unidad, { archivos: ["b.txt"] }), { "b.txt": "dos\n" });
   assert.deepEqual(archivosDelPaso(unidad, {}), {});
   assert.equal(archivosDelPaso({}, { archivos: ["b.txt"] }), null);
+});
+
+test("cada paso arranca con los archivos de ejemplo que usan sus bloques, y sólo con esos", () => {
+  for (const unidad of PLAN.unidades.filter((u) => u.archivos)) {
+    const apunte = leer(unidad.fuente);
+    for (const paso of unidad.pasos.filter((p) => p.tipo === TIPO_PASO.LECTURA)) {
+      const contexto = `${unidad.id}/${paso.id}`;
+      const codigos = bloquesDeCodigo(paso.secciones.map((s) => extraerSeccion(apunte, s.id, s)).join("\n")).map(
+        (bloque) => codigoInicial(paso, bloque)
+      );
+      const usados = Object.keys(unidad.archivos).filter((nombre) => codigos.some((c) => c.includes(`"${nombre}"`)));
+      assert.deepEqual([...(paso.archivos ?? [])].sort(), usados.sort(), contexto);
+    }
+  }
 });
 
 test("la respuesta correcta de los chequeos no está siempre en la misma posición", () => {

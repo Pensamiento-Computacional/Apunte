@@ -1,6 +1,6 @@
 # Modo guiado (borrador)
 
-Página web independiente de Quarto con un recorrido paso a paso por las Unidades 1 a 4. Muestra el apunte de a partes y permite correr sus ejemplos de código ahí mismo. Entre lecturas indica qué ejercicios de la guía resolver antes de seguir; se resuelven fuera de la página.
+Página web independiente de Quarto con un recorrido paso a paso por las Unidades 1 a 5. Muestra el apunte de a partes y permite correr sus ejemplos de código ahí mismo. Entre lecturas indica qué ejercicios de la guía resolver antes de seguir; se resuelven fuera de la página.
 
 ## Probarlo
 
@@ -39,5 +39,5 @@ Abierta como archivo no funciona, porque necesita leer los `.qmd`.
 2. Enviar los eventos (`progreso.eventos`) a ese backend para ver quién lo usa y cruzarlo con las notas de los parciales.
 3. Definir con la cátedra qué datos de estudiantes se guardan y quién los puede ver.
 4. Publicarlo: el deploy actual sólo sube `docs/`, así que hay que copiar `modo_guiado/`, los `.qmd` y `imgs/` al sitio.
-5. Unidades 5 y 6.
+5. Unidad 6.
 6. Conectarlo con una guía interactiva (con editor y tests) para resolver y marcar cada ejercicio.
