@@ -58,6 +58,12 @@ export function indiceSiguientePaso(progreso, unidad) {
   );
 }
 
+// El paso opcional que sigue a uno obligatorio, como el bonus después del cierre de una unidad.
+export function bonusSiguiente(unidad, indice) {
+  const siguiente = unidad.pasos[indice + 1];
+  return siguiente?.opcional ? siguiente : null;
+}
+
 // A dónde mandar a releer cuando una respuesta de chequeo está mal.
 export function lecturaAnterior(unidad, indice) {
   return unidad.pasos.slice(0, indice).findLast((paso) => paso.tipo === TIPO_PASO.LECTURA);

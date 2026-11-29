@@ -5,6 +5,7 @@ import { indiceQueDefine, nombreNoDefinido } from "./pistas.js";
 import { PLAN, SITIO, archivosDelPaso, codigoInicial, pasoDeSeccion, textoUnidades } from "./plan.js";
 import {
   TIPO_PASO,
+  bonusSiguiente,
   clavePaso,
   completarPaso,
   estaCompleto,
@@ -552,16 +553,20 @@ function repintarRiel(unidad, paso) {
   document.querySelector(".riel")?.replaceWith(riel(unidad, paso));
 }
 
+// Antes de un bonus, el estudiante elige si lo lee o vuelve al inicio.
 function accionSeguir(unidad, paso, indice, texto) {
-  const seguir = () => {
+  const completarEIr = (destino) => () => {
     actualizar(completarPaso(progreso, unidad, paso, ahora()));
-    ir(siguienteDestino(unidad, indice));
+    ir(destino);
   };
-  return crear(
-    "div",
-    { class: "accion" },
-    crear("button", { class: "boton boton-principal", type: "button", onclick: seguir }, texto)
-  );
+  const bonus = bonusSiguiente(unidad, indice);
+  const botones = bonus
+    ? [
+        crear("button", { class: "boton", type: "button", onclick: completarEIr("#/") }, "Volver al inicio"),
+        crear("button", { class: "boton boton-principal", type: "button", onclick: completarEIr(ruta(unidad, bonus)) }, "Ver bonus →"),
+      ]
+    : [crear("button", { class: "boton boton-principal", type: "button", onclick: completarEIr(siguienteDestino(unidad, indice)) }, texto)];
+  return crear("div", { class: "accion" }, botones);
 }
 
 function vistaBloqueado(unidad, indice) {

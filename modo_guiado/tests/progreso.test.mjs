@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  bonusSiguiente,
   TIPO_EVENTO,
   TIPO_PASO,
   completarPaso,
@@ -150,4 +151,13 @@ test("lecturaAnterior devuelve la última lectura antes del paso", () => {
   assert.equal(lecturaAnterior(unidad, 1), lectura);
   assert.equal(lecturaAnterior(unidad, 3), lectura);
   assert.equal(lecturaAnterior(unidad, 0), undefined);
+});
+
+test("bonusSiguiente devuelve el paso opcional que sigue, o null", () => {
+  const unidad = {
+    pasos: [{ id: "a" }, { id: "cierre" }, { id: "bonus", opcional: true }],
+  };
+  assert.equal(bonusSiguiente(unidad, 1), unidad.pasos[2]);
+  assert.equal(bonusSiguiente(unidad, 0), null);
+  assert.equal(bonusSiguiente(unidad, 2), null);
 });
