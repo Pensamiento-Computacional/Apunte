@@ -687,7 +687,7 @@ La sintaxis del método join es:
 <separador>.join(<lista>)
 ```
 
-El separador es el caracter que se va a usar para unir los elementos de la lista. En el ejemplo, el separador es un espacio `" "`, pero puede ser cualquier caracter. La lista contiene a las subcadenas que se van a unir.
+El separador es la cadena que se va a usar para unir los elementos de la lista. En el ejemplo, el separador es un espacio `" "`, pero puede ser cualquier cadena, incluso de varios caracteres, como `", "`. La lista contiene a las subcadenas que se van a unir.
 
 ## Operaciones de las Secuencias
 Tanto las cadenas, como las tuplas y las listas son secuencias, y por lo tanto comparten una serie de operaciones que podemos realizar sobre ellas.
