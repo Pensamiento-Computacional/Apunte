@@ -66,6 +66,7 @@ En el ejemplo anterior leímos el archivo línea por línea, pero existe otra fo
 
 
 ``` python
+ruta_archivo = "poema.txt"
 archivo = open(ruta_archivo)
 lineas = archivo.readlines()
 archivo.close()
@@ -77,11 +78,14 @@ for linea in lineas:
 ```
 
 ``` bash
-línea número 0 
-línea número 1 
-línea número 2 
-línea número 3 
-línea número 4 
+En un lugar de la Mancha,
+
+de cuyo nombre no quiero acordarme,
+
+no ha mucho tiempo que vivía un hidalgo
+
+de los de lanza en astillero.
+
 ```
 
 **¿Que diferencias hay entre el ejemplo de más arriba y éste?**
