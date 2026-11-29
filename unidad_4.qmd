@@ -433,7 +433,17 @@ a.pop()
 print(b)
 ```
 
-Se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino que es `a` misma. Por lo tanto, si modificamos `a`, también modificamos `b`.
+Se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino otro nombre para la misma lista. Mientras `a` no sea asignada nuevamente, si `a` tiene modificaciones (como el `pop()` del ejemplo), `b` también las refleja.
+
+En cambio, si a `a` se le asigna otro valor, se pisa su valor y `b` no se actualiza: sigue teniendo la lista anterior.
+
+```{python}
+a = [1,2,3,4]
+b = a
+a = [9]
+
+print(b)
+```
 
 Una forma de crear una copia de una lista es usando el método `copy()`:
 
