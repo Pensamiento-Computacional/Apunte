@@ -29,7 +29,7 @@ ruta_archivo = "alumnos.txt"
 archivo = open(ruta_archivo)
 ```
 
-Esta función intentara abrir el archivo "alumnos.txt" y si tiene éxito en la variable archivo quedara un tipo de dato que nos á manipularlo. 
+Esta función intentará abrir el archivo "alumnos.txt" y, si tiene éxito, en la variable archivo quedará un tipo de dato que nos permitirá manipularlo.
 
 ### Leyendo un Archivo
 
