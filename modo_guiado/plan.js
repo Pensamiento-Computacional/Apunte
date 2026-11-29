@@ -24,7 +24,13 @@ const conMaterias = (bloques) =>
     ])
   );
 
-export const codigoInicial = (paso, fuente) => paso.bloquesReemplazados?.[fuente] ?? fuente;
+// Las líneas vacías al final de un bloque no cuentan: el parser de markdown las descarta.
+export function codigoInicial(paso, fuente) {
+  const reemplazo = Object.entries(paso.bloquesReemplazados ?? {}).find(
+    ([original]) => original.trimEnd() === fuente.trimEnd()
+  );
+  return reemplazo?.[1] ?? fuente;
+}
 
 const lectura = (id, titulo, secciones, extra = {}) => ({
   id,

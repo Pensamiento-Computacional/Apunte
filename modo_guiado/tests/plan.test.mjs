@@ -48,7 +48,7 @@ test("cada paso tiene un tipo conocido y datos válidos", () => {
           assert.ok(bloques.includes(bloque), `${contexto}: no existe el bloque ${bloque}`);
         }
         for (const bloque of Object.keys(paso.bloquesReemplazados ?? {})) {
-          assert.ok(bloques.includes(bloque), `${contexto}: no existe el bloque a reemplazar ${bloque}`);
+          assert.ok(bloques.some((b) => b.trimEnd() === bloque.trimEnd()), `${contexto}: no existe el bloque a reemplazar ${bloque}`);
         }
         for (const imagen of Object.keys(paso.imagenesComoCodigo ?? {})) {
           assert.ok(markdown.includes(imagen), `${contexto}: no existe la imagen ${imagen}`);
@@ -126,6 +126,10 @@ test("codigoInicial reemplaza sólo los bloques marcados en el paso", () => {
   assert.equal(codigoInicial(paso, "x = 1"), "x = 1\nprint(x)");
   assert.equal(codigoInicial(paso, "y = 2"), "y = 2");
   assert.equal(codigoInicial({}, "y = 2"), "y = 2");
+});
+
+test("codigoInicial ignora las líneas vacías al final del bloque", () => {
+  assert.equal(codigoInicial({ bloquesReemplazados: { "print(x)\n": "x = 1\nprint(x)" } }, "print(x)"), "x = 1\nprint(x)");
 });
 
 test("el bloque de materias del modo guiado termina con un print", () => {
