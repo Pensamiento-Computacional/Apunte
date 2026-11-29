@@ -874,7 +874,7 @@ Tanto `map` como `filter` son aplicables a cualquiera de las secuencias vistas (
 :::{.callout-important}
 ### Ejercicio Desafío
 Se está procesando una base de datos para entrenar un modelo de Machine Learning. La base de datos contiene información de personas, y cada persona está representada por una tupla de 2 elementos: nombre, edad.\
-Escribir una función que reciba una lista de estas tuplas. La función debe devolver la lista ordenada por edad; y filtrada de forma que sólo queden los nombres de las personas mayores de edad (>18). Además, los nombres deben estar en mayúscula.\
+Escribir una función que reciba una lista de estas tuplas. La función debe devolver la lista ordenada por edad; y filtrada de forma que sólo queden los nombres de las personas mayores de edad (18 años o más). Además, los nombres deben estar en mayúscula.\
 Ejemplo:\
 Si se tiene `[("sol", 40), ("priscila", 15), ("agostina", 30)]`\
 una vez ejecutada, la función debe devolver:
