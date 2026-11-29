@@ -853,7 +853,7 @@ Las claves deben ser únicas, es decir, no puede haber dos claves iguales en un 
 
 Podemos acceder a un valor a través de su clave porque las claves son únicas, pero no a la inversa. Es decir, no podemos acceder a una clave a través de su valor, porque los valores pueden repetirse y podría haber varias claves asociadas al mismo valor.
 
-Además, los diccionarios no tienen un orden interno particular. Se consideran entonces iguales dos diccionarios si tienen las mismas claves asociadas a los mismos valores, independientemente del orden en que se hayan agregado.
+Además, los diccionarios no tienen un orden interno particular dado por los datos, sino por el orden de inserción, por lo que no podemos asegurar que estén "ordenados" respecto de algo particular. Se consideran entonces iguales dos diccionarios si tienen las mismas claves asociadas a los mismos valores, independientemente del orden en que se hayan agregado.
 
 Al igual que las listas, los diccionarios son mutables. Esto significa que podemos modificar sus elementos una vez creados.
 
@@ -989,7 +989,7 @@ for dia, codigos in materias.items():
 ```
 
 :::{.callout-note}
-Como los diccionarios no son secuencias, no tienen orden interno específico, por lo que no podemos obtener porciones de un diccionario usando *slices* o `[:]` como hacíamos con otras estructuras de datos.
+Como los diccionarios no son secuencias, no podemos acceder a sus elementos por posición, por lo que no podemos obtener porciones de un diccionario usando *slices* o `[:]` como hacíamos con otras estructuras de datos.
 :::
 
 :::{.callout-tip}
