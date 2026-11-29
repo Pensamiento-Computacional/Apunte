@@ -1,7 +1,8 @@
 import { crearAlmacenamientoLocal } from "./almacenamiento.js";
+import { ESTADO_ARCHIVO, cambiosDeArchivos } from "./archivos.js";
 import { extraerSeccion, prepararMarkdown, protegerFormulas } from "./apunte.js";
 import { indiceQueDefine, nombreNoDefinido } from "./pistas.js";
-import { PLAN, SITIO, codigoInicial, pasoDeSeccion, textoUnidades } from "./plan.js";
+import { PLAN, SITIO, archivosDelPaso, codigoInicial, pasoDeSeccion, textoUnidades } from "./plan.js";
 import {
   TIPO_PASO,
   clavePaso,
@@ -187,8 +188,42 @@ function pistaNombreNoDefinido(error, celda) {
   ]);
 }
 
-function celdaCodigo({ inicial, espacio, alCorrer }) {
+const vistaArchivo = (nombre, contenido, estado = null) =>
+  crear("div", { class: "archivo" }, [
+    crear("div", { class: "archivo-nombre" }, [
+      crear("span", {}, `📄 ${nombre}`),
+      estado ? crear("span", { class: `archivo-estado archivo-${estado}` }, estado) : null,
+    ]),
+    contenido === null ? null : crear("pre", { class: "archivo-contenido" }, contenido === "" ? "(vacío)" : contenido),
+  ]);
+
+function mostrarCambiosDeArchivos(contenedor, iniciales, finales, escritos) {
+  if (!iniciales || !finales) return;
+  const cambios = cambiosDeArchivos(iniciales, finales, escritos);
+  if (!cambios.length) return;
+  contenedor.replaceChildren(
+    crear("p", { class: "celda-archivos-titulo" }, "Archivos que cambiaron al correr este bloque:"),
+    ...cambios.map(({ nombre, contenido, estado }) => vistaArchivo(nombre, contenido, estado))
+  );
+  contenedor.hidden = false;
+}
+
+function panelArchivos(archivos) {
+  const nombres = Object.keys(archivos).sort();
+  return crear("details", { class: "panel-archivos" }, [
+    crear("summary", {}, `📁 Archivos de ejemplo: ${nombres.join(", ")}`),
+    crear(
+      "p",
+      { class: "nota" },
+      "Cada bloque arranca con estos archivos, tal como están acá. Si un bloque crea o cambia un archivo, lo ves debajo de su resultado, pero el cambio no pasa a los otros bloques."
+    ),
+    ...nombres.map((nombre) => vistaArchivo(nombre, archivos[nombre])),
+  ]);
+}
+
+function celdaCodigo({ inicial, espacio, archivos = null, alCorrer }) {
   const salida = crear("pre", { class: "celda-salida", hidden: true, "aria-live": "polite" });
+  const salidaArchivos = crear("div", { class: "celda-archivos", hidden: true });
   const botonCorrer = crear("button", { class: "boton boton-correr", type: "button" }, "▶ Ejecutar");
   const botonRestaurar = crear("button", { class: "boton boton-chico", type: "button", title: "Volver al código original" }, "Restaurar");
   const contenedorEditor = crear("div", { class: "celda-editor" });
@@ -201,6 +236,7 @@ function celdaCodigo({ inicial, espacio, alCorrer }) {
     ]),
     contenedorEditor,
     salida,
+    salidaArchivos,
   ]);
 
   async function correr() {
@@ -209,6 +245,8 @@ function celdaCodigo({ inicial, espacio, alCorrer }) {
     const python = obtenerEjecutor();
     salida.hidden = false;
     salida.replaceChildren();
+    salidaArchivos.hidden = true;
+    salidaArchivos.replaceChildren();
     if (python.estado() === ESTADO.CARGANDO) {
       salida.append(crear("span", { class: "celda-nota" }, "Cargando Python. La primera vez tarda unos segundos…"));
     }
@@ -220,6 +258,7 @@ function celdaCodigo({ inicial, espacio, alCorrer }) {
     const resultado = await python.correr({
       codigo: editor.getValue(),
       espacio,
+      archivos,
       alEscribir(texto, flujo) {
         limpiarNota();
         salida.append(flujo === "error" ? crear("span", { class: "celda-error" }, texto) : texto);
@@ -240,6 +279,7 @@ function celdaCodigo({ inicial, espacio, alCorrer }) {
     } else if (!salida.textContent) {
       salida.append(crear("span", { class: "celda-nota" }, "El programa terminó sin imprimir nada."));
     }
+    mostrarCambiosDeArchivos(salidaArchivos, archivos, resultado.archivos, resultado.archivosEscritos);
     botonCorrer.disabled = false;
     alCorrer?.(resultado.ok);
   }
@@ -483,12 +523,14 @@ function vistaBloqueado(unidad, indice) {
 async function vistaLectura(unidad, paso, indice) {
   const texto = await leerFuente(unidad.fuente);
   const clave = clavePaso(unidad, paso);
+  const archivos = archivosDelPaso(unidad, paso);
   const secciones = paso.secciones.map((seccion) => {
     const contenido = markdownAHtml(prepararMarkdown(extraerSeccion(texto, seccion.id, seccion)));
     const celda = (codigo, bloque) =>
       celdaCodigo({
         inicial: codigo,
         espacio: clave,
+        archivos,
         alCorrer: (ok) => actualizar(registrarEjecucion(progreso, unidad, paso, bloque, ok, ahora())),
       });
     contenido.querySelectorAll("pre > code.language-python-ejecutable").forEach((codigo, numero) => {
@@ -516,6 +558,7 @@ async function vistaLectura(unidad, paso, indice) {
             : "Los bloques de código se pueden editar y ejecutar."
         )
       : null,
+    tieneCodigo && archivos && Object.keys(archivos).length ? panelArchivos(archivos) : null,
     ...secciones,
     accionSeguir(unidad, paso, indice, "Siguiente →"),
   ];

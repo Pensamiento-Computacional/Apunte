@@ -124,6 +124,8 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
         ok: mensaje.ok,
         pideEntrada: Boolean(mensaje.pideEntrada),
         error: mensaje.ok ? null : limpiarTraceback(mensaje.error),
+        archivos: mensaje.archivos ?? null,
+        archivosEscritos: mensaje.escritos ?? [],
       });
     }
   }
@@ -144,7 +146,7 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
     document.body.append(iframe);
   }
 
-  async function correrUnaVez({ codigo, espacio, entradas, alEscribir, pedirEntrada }) {
+  async function correrUnaVez({ codigo, espacio, archivos, entradas, alEscribir, pedirEntrada }) {
     const id = siguienteId++;
     const resultado = new Promise((resolver) => {
       corridaActual = { id, resolver, alEscribir, pedirEntrada, temporizador: null };
@@ -153,7 +155,7 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
     await listo;
     if (corridaActual?.id !== id) return resultado;
     arrancarTemporizador();
-    iframe.contentWindow.postMessage({ tipo: "correr", id, codigo, espacio, entradas }, "*");
+    iframe.contentWindow.postMessage({ tipo: "correr", id, codigo, espacio, archivos, entradas }, "*");
     return resultado;
   }
 
@@ -166,12 +168,21 @@ export function crearEjecutor({ url = new URL("./sandbox.html", import.meta.url)
     // espacio: los bloques que comparten espacio comparten variables, como en Colab.
     // pedirEntrada: devuelve una promesa con lo que escribió el estudiante.
     // alReiniciarSalida: el programa se va a volver a correr desde el principio.
-    async correr({ codigo, espacio, alEscribir = () => {}, pedirEntrada, alReiniciarSalida = () => {} }) {
+    // archivos: { nombre: contenido } con los que arranca el programa; el resultado trae cómo quedaron.
+    async correr({
+      codigo,
+      espacio,
+      archivos = null,
+      alEscribir = () => {},
+      pedirEntrada,
+      alReiniciarSalida = () => {},
+    }) {
       if (ocupado) return { ok: false, error: "Ya hay un programa corriendo." };
       ocupado = true;
       try {
         return await correrConEntradas({
-          correrUnaVez: (entradas) => correrUnaVez({ codigo, espacio, entradas, alEscribir, pedirEntrada }),
+          correrUnaVez: (entradas) =>
+            correrUnaVez({ codigo, espacio, archivos, entradas, alEscribir, pedirEntrada }),
           pedirEntrada: () => esperarEntrada(pedirEntrada),
           alReiniciarSalida,
         });

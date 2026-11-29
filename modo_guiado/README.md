@@ -18,6 +18,7 @@ Abierta como archivo no funciona, porque necesita leer los `.qmd`.
 5. `python/`: ejecuta Python con Pyodide (WebAssembly) en el navegador de cada estudiante. `input()` pide el dato en la salida del bloque, como Colab:
    1. En Chrome y Edge, Python se pausa hasta que llega la respuesta (JSPI).
    2. En los navegadores sin JSPI, el programa se corta al pedir un dato y se vuelve a correr desde el principio con las respuestas ya dadas. Las variables de una corrida cortada no quedan guardadas.
+   3. Archivos (Unidad 5): cada bloque arranca con los archivos de ejemplo de la unidad (`archivos` en `plan.js`), recién copiados en la memoria del navegador. Así el resultado no depende de qué bloques se corrieron antes. Arriba de cada lectura se ven esos archivos y, debajo de cada bloque, los que creó, cambió o borró (`archivos.js`).
 6. `pistas.js`: si un bloque falla porque usa una función o variable que todavía no se definió (por ejemplo, corrieron la prueba sin correr la definición), la salida indica qué bloque correr primero y tiene un botón para ir a él.
 7. `app.js`, `index.html` y `estilos.css`: la interfaz.
 

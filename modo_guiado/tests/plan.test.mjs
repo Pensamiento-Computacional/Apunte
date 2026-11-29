@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { encabezados, extraerSeccion } from "../apunte.js";
-import { PLAN, codigoInicial, pasoDeSeccion, textoUnidades } from "../plan.js";
+import { PLAN, archivosDelPaso, codigoInicial, pasoDeSeccion, textoUnidades } from "../plan.js";
 import { TIPO_PASO } from "../progreso.js";
 
 const raizRepo = fileURLToPath(new URL("../../", import.meta.url));
@@ -142,6 +142,13 @@ test("el bloque de materias del modo guiado termina con un print", () => {
   const [original, reemplazo] = Object.entries(paso.bloquesReemplazados)[0];
   assert.ok(original.startsWith("materias = {}"));
   assert.equal(reemplazo, `${original}\n\nprint(materias)`);
+});
+
+test("archivosDelPaso arma los archivos del paso con el contenido de la unidad", () => {
+  const unidad = { archivos: { "a.txt": "uno\n", "b.txt": "dos\n" } };
+  assert.deepEqual(archivosDelPaso(unidad, { archivos: ["b.txt"] }), { "b.txt": "dos\n" });
+  assert.deepEqual(archivosDelPaso(unidad, {}), {});
+  assert.equal(archivosDelPaso({}, { archivos: ["b.txt"] }), null);
 });
 
 test("la respuesta correcta de los chequeos no está siempre en la misma posición", () => {

@@ -51,6 +51,37 @@ __valor__ = None
 const LIMITE_SALIDA = 20_000;
 const SALIDA_CORTADA = "Se cortó: el programa imprimió demasiado (más de 20.000 caracteres). ¿Hay un ciclo que no termina?";
 
+// Los archivos viven en la memoria del worker. Cada corrida con archivos borra los
+// de la corrida anterior y arranca con los que manda la página.
+const LIMITE_ARCHIVO = 20_000;
+
+function prepararArchivos(FS, archivos) {
+  const carpeta = FS.cwd();
+  for (const nombre of FS.readdir(carpeta)) {
+    const ruta = `${carpeta}/${nombre}`;
+    if (FS.isFile(FS.stat(ruta).mode)) FS.unlink(ruta);
+  }
+  // Con fecha 0, cualquier escritura del programa se nota aunque deje el mismo contenido.
+  for (const [nombre, contenido] of Object.entries(archivos)) {
+    FS.writeFile(`${carpeta}/${nombre}`, contenido);
+    FS.utime(`${carpeta}/${nombre}`, 0, 0);
+  }
+}
+
+function leerArchivos(FS) {
+  const carpeta = FS.cwd();
+  const archivos = {};
+  const escritos = [];
+  for (const nombre of FS.readdir(carpeta)) {
+    const ruta = `${carpeta}/${nombre}`;
+    const datos = FS.stat(ruta);
+    if (!FS.isFile(datos.mode)) continue;
+    archivos[nombre] = FS.readFile(ruta, { encoding: "utf8" }).slice(0, LIMITE_ARCHIVO);
+    if (new Date(datos.mtime).getTime() !== 0) escritos.push(nombre);
+  }
+  return { archivos, escritos };
+}
+
 const espacios = new Map();
 const decodificador = new TextDecoder();
 let idActual = null;
@@ -113,14 +144,16 @@ onmessage = async ({ data }) => {
   globales.set("__pedir_entrada__", pedirEntrada);
   globales.set("__codigo__", data.codigo);
   let pideEntrada = false;
+  const archivosFinales = () => (data.archivos ? leerArchivos(pyodide.FS) : { archivos: null, escritos: null });
   try {
+    if (data.archivos) prepararArchivos(pyodide.FS, data.archivos);
     pyodide.runPython(PREPARAR, { globals: globales, filename: "<preparar>" });
     await pyodide.runPythonAsync(EJECUTAR, { globals: globales, filename: "<ejecutar>" });
     pideEntrada = globales.get("__pide_entrada__");
-    postMessage({ tipo: "fin", id: data.id, ok: true, pideEntrada });
+    postMessage({ tipo: "fin", id: data.id, ok: true, pideEntrada, ...archivosFinales() });
   } catch (error) {
     const mensaje = escritoEnCorrida > LIMITE_SALIDA ? SALIDA_CORTADA : String(error.message ?? error);
-    postMessage({ tipo: "fin", id: data.id, ok: false, error: mensaje });
+    postMessage({ tipo: "fin", id: data.id, ok: false, error: mensaje, ...archivosFinales() });
   } finally {
     if (!modoPausa && !pideEntrada) espacio.update(globales);
   }

@@ -4,6 +4,7 @@ import { TIPO_PASO } from "./progreso.js";
 // bloquesFijos: bloques que son notación o no corren; se muestran fijos.
 // imagenesComoCodigo: imágenes del apunte que se reemplazan por código ejecutable.
 // bloquesReemplazados: bloques del apunte que en el modo guiado empiezan con otro código.
+// archivos: nombres de los archivos de ejemplo de la unidad con los que arrancan los bloques del paso.
 const MATERIAS = [
   "materias = {}",
   'materias["lunes"] = [6103, 7540]',
@@ -23,6 +24,12 @@ const conMaterias = (bloques) =>
       `materias = {'lunes': [6103, 7540], 'martes': [6201], 'miércoles': [6103, 7540], 'jueves': [], 'viernes': [6201]}\n${bloque}`,
     ])
   );
+
+// Los archivos con los que arrancan los bloques de un paso. null si la unidad no trabaja con archivos.
+export function archivosDelPaso(unidad, paso) {
+  if (!unidad.archivos) return null;
+  return Object.fromEntries((paso.archivos ?? []).map((nombre) => [nombre, unidad.archivos[nombre]]));
+}
 
 // Las líneas vacías al final de un bloque no cuentan: el parser de markdown las descarta.
 export function codigoInicial(paso, fuente) {
