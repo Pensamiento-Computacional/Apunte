@@ -167,6 +167,29 @@ test("la Unidad 5 no trae los archivos que sus ejemplos usan para mostrar FileNo
   assert.ok(!("archivo_falso.txt" in archivos));
 });
 
+test("la Unidad 6 no trae el archivo que su ejemplo usa para mostrar FileNotFoundError", () => {
+  assert.ok(!("archivo_que_no_existe.csv" in PLAN.unidades.find((u) => u.id === "u6").archivos));
+});
+
+test("cada bloque ejecutable de la Unidad 6 importa las bibliotecas que usa", () => {
+  const unidad = PLAN.unidades.find((u) => u.id === "u6");
+  const apunte = leer(unidad.fuente);
+  const bibliotecas = [
+    [/\bnp\./, "import numpy as np"],
+    [/\bpd\./, "import pandas as pd"],
+    [/\bplt\./, "import matplotlib.pyplot as plt"],
+  ];
+  for (const paso of unidad.pasos.filter((p) => p.tipo === TIPO_PASO.LECTURA)) {
+    const bloques = bloquesDeCodigo(paso.secciones.map((s) => extraerSeccion(apunte, s.id, s)).join("\n"));
+    for (const bloque of bloques.filter((b) => !paso.bloquesFijos?.includes(b))) {
+      const codigo = codigoInicial(paso, bloque);
+      for (const [uso, importacion] of bibliotecas) {
+        if (uso.test(codigo)) assert.ok(codigo.includes(importacion), `${paso.id}: falta ${importacion} en\n${codigo}`);
+      }
+    }
+  }
+});
+
 test("archivosDelPaso arma los archivos del paso con el contenido de la unidad", () => {
   const unidad = { archivos: { "a.txt": "uno\n", "b.txt": "dos\n" } };
   assert.deepEqual(archivosDelPaso(unidad, { archivos: ["b.txt"] }), { "b.txt": "dos\n" });
@@ -182,7 +205,9 @@ test("cada paso arranca con los archivos de ejemplo que usan sus bloques, y sól
       const codigos = bloquesDeCodigo(paso.secciones.map((s) => extraerSeccion(apunte, s.id, s)).join("\n")).map(
         (bloque) => codigoInicial(paso, bloque)
       );
-      const usados = Object.keys(unidad.archivos).filter((nombre) => codigos.some((c) => c.includes(`"${nombre}"`)));
+      const usados = Object.keys(unidad.archivos).filter((nombre) =>
+        codigos.some((c) => c.includes(`"${nombre}"`) || c.includes(`'${nombre}'`))
+      );
       assert.deepEqual([...(paso.archivos ?? [])].sort(), usados.sort(), contexto);
     }
   }

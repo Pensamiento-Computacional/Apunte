@@ -38,6 +38,55 @@ const ARCHIVOS_U5 = {
   "texto.txt": "Hola mundo\nEste es un archivo de prueba\ncon varias líneas de texto\n",
 };
 
+// Unidad 6: cada bloque arranca con los import y los datos que usa, como pide el apunte en
+// "Adaptaciones para Colab". Así el resultado no depende de qué bloques se corrieron antes.
+const NUMPY = "import numpy as np";
+const PANDAS = "import pandas as pd";
+const PLT = "import matplotlib.pyplot as plt";
+const conLineas = (...lineas) => lineas.join("\n");
+// final: una línea que se agrega al final, para ver el resultado del bloque.
+const conPrefijo = (prefijo, bloques, final = null) =>
+  Object.fromEntries(bloques.map((bloque) => [bloque, [prefijo, bloque, final].filter(Boolean).join("\n\n")]));
+
+const MATRIZ = "matriz = np.array([[1, 2, 3], [4, 5, 6]])";
+const MATRIZ_EJEMPLO = "matriz_ejemplo = np.array([[2, 1, 5, 3], [7, 4, 6, 8]])";
+const A_MODIFICADA = "a_modificada = np.append(matriz_ejemplo, [[1, 2, 3, 4]], axis=0)";
+const CONCATENADOS = "a = np.array([2, 1, 5, 3])\nb = np.array([7, 4, 6, 8])\nc = np.concatenate((a, b))";
+const LISTAS_A_B = "a = [2, 1, 5, 3]\nb = [7, 4, 6, 8]";
+const ARRAY_A = "a = np.array([1, 3, 5, 7])";
+const ARRAYS_A_B = `${ARRAY_A}\nb = np.array([1, 1, 2, 2])`;
+const ARREGLOS = "arreglo_1 = np.array([1, 2])\narreglo_2 = np.array([3, 4])";
+const MATRIZ_1 = "matriz_1 = np.array([[1, 3], [5, 7]])";
+const MATRICES = `${MATRIZ_1}\nmatriz_2 = np.array([[2, 6], [4, 8]])`;
+const DATA = "data = np.array([[1, 2], [5, 3], [4, 6]])";
+const LISTA = 'lista = [1, "a", 3.5]';
+const SERIE_A = 'diccionario = {"x": 1, "y": "a", "z": 3.5}\na = pd.Series(diccionario)';
+
+// El DataFrame de las 14 personas se lee de un archivo para no repetir sus datos en cada bloque.
+const LEER_PERSONAS = 'df = pd.read_csv("personas.csv")  # el df de las 14 personas, guardado en un archivo';
+// Los cambios de "Modificar un DataFrame", en orden: cada bloque arranca con los de los bloques anteriores.
+const RENOMBRAR = 'df = df.rename(columns={"nombre": "nombre y apellido"})';
+const DIRECCION = `direccion = ["CABA", "Bs As", "Bs As", "Bs As", "CABA", "Bs As", "CABA", "CABA", "CABA", "CABA", "CABA", "Bs As", "CABA", "CABA"]\ndf.insert(3, "direccion", direccion)`;
+const IMC = 'df["IMC"] = df["peso"] / df["altura"]**2';
+const VALORES_NUEVA_FILA = "nueva_fila = ['Carlos Rivas', 30, 'H', \"CABA\", 70.0, 1.75, 203.0, 22.86]";
+const NUEVA_FILA = `${VALORES_NUEVA_FILA}\ndf.loc[len(df)] = nueva_fila`;
+const COPIA = "df_copy = df.copy()";
+const PESO = "df.loc[2, 'peso'] = 92";
+const GENERO = "df['genero'] = df['genero'].map({'H': 'M', 'M': 'F', 'X': 'X'})";
+const LEER_PERSONAS_MODIFICADO = 'df = pd.read_csv("personas_modificado.csv")  # df con todos los cambios de «Modificar un DataFrame»';
+const LEER_DATOS = "df = pd.read_csv('datos.csv', sep=';')";
+const PUNTOS = "x = [0,2,10,11,18,25]\ny = [0,1,2,3,4,5]";
+const MASCOTAS = "data = { 'nombre': ['Bola de Nieve', 'Jerry', 'Hueso'],\n        'especie': ['gato','chinchilla', 'perro'],\n        'edad': [2.5, 3, 7],\n        'visitas': [1, 3, 2],\n        'prioridad': ['si', 'si', 'no']}\n\ndf = pd.DataFrame(data)";
+
+// datos.csv separa con punto y coma: así se ve qué pasa al leerlo sin sep=';'.
+const ARCHIVOS_U6 = {
+  "alumnos.csv": "nombre;dni;materia;nota\nJuan Pérez;12345678;Matemática;8\nMaría García;23456789;Física;9\nJuan Pérez;12345678;Física;7\nAna López;34567890;Matemática;10\nJuan Pérez;12345678;Química;6\n",
+  "datos.csv": "nombre;edad;carrera\nAna;20;Informática\nJuan;22;Mecánica\nSol;19;Civil\n",
+  "estudiantes.csv": "nombre;edad;carrera\nAna;20;Informática\nJuan;22;Mecánica\n",
+  "personas.csv": "nombre,edad,genero,peso,altura,colesterol\nJosé Martínez,18,H,85.0,1.79,182.0\nRosa Díaz,32,M,65.0,1.73,232.0\nJavier García,24,H,,1.81,191.0\nCarmen López,35,M,65.0,1.7,200.0\nMarisa Collado,46,X,51.0,1.58,148.0\nAntonio Ruiz,68,H,66.0,1.74,249.0\nAntonio Fernández,51,H,62.0,1.72,276.0\nPilar González,22,M,60.0,1.66,\nPedro Tenorio,35,H,90.0,1.94,241.0\nSantiago Manzano,46,X,75.0,1.85,280.0\nMacarena Álvarez,53,M,55.0,1.62,262.0\nJosé Sanz,58,H,78.0,1.87,198.0\nMiguel Gutiérrez,27,H,109.0,1.98,210.0\nCarolina Moreno,20,M,61.0,1.77,194.0\n",
+  "personas_modificado.csv": "nombre y apellido,edad,genero,direccion,peso,altura,colesterol,IMC\nJosé Martínez,18,M,CABA,85.0,1.79,182.0,26.528510346119035\nRosa Díaz,32,F,Buenos Aires,65.0,1.73,232.0,21.71806608974573\nJavier García,24,M,Buenos Aires,92.0,1.81,191.0,\nCarmen López,35,F,Buenos Aires,65.0,1.7,200.0,22.49134948096886\nMarisa Collado,46,X,CABA,51.0,1.58,148.0,20.429418362441915\nAntonio Ruiz,68,M,Buenos Aires,66.0,1.74,249.0,21.79944510503369\nAntonio Fernández,51,M,CABA,62.0,1.72,276.0,20.9572742022715\nPilar González,22,F,CABA,60.0,1.66,,21.773842357381334\nPedro Tenorio,35,M,CABA,90.0,1.94,241.0,23.91327452439154\nSantiago Manzano,46,X,CABA,75.0,1.85,280.0,21.913805697589478\nMacarena Álvarez,53,F,CABA,55.0,1.62,262.0,20.957171162932475\nJosé Sanz,58,M,Buenos Aires,78.0,1.87,198.0,22.305470559638533\nMiguel Gutiérrez,27,M,CABA,109.0,1.98,210.0,27.803285379042954\nCarolina Moreno,20,F,CABA,61.0,1.77,194.0,19.4707778735357\nCarlos Rivas,30,M,CABA,70.0,1.75,203.0,22.86\n",
+};
+
 // Los ejemplos del apunte usan ruta_archivo o ruta_archivo_nuevo sin definirlas en el mismo bloque.
 const conVariable = (definicion, bloques) =>
   Object.fromEntries(bloques.map((bloque) => [bloque, `${definicion}\n${bloque}`]));
@@ -839,6 +888,512 @@ export const PLAN = {
           "Para terminar la unidad, resolvé los 8 ejercicios de Manejo de Errores (5.2) y los 4 de Evaluación de Código (5.3) de la Guía 5.",
           "guias/_guia_5.qmd",
           "manejo-de-errores"
+        ),
+      ],
+    },
+    {
+      id: "u6",
+      numero: 6,
+      yaVieronVariables: true,
+      titulo: "Bibliotecas de Python",
+      fuente: "unidad_6.qmd",
+      video: "https://www.youtube.com/watch?v=kvljFoKc5ew&list=PLREanPs7CWgjUz9aF4O4T7KWvCznlsKUy",
+      archivos: ARCHIVOS_U6,
+      pasos: [
+        lectura("bibliotecas", "Bibliotecas", [{ id: "introducción" }, { id: "adaptaciones-para-colab" }]),
+        lectura(
+          "arrays",
+          "NumPy: arrays",
+          [{ id: "numpy", soloIntro: true }, { id: "arrays", soloIntro: true }, { id: "creación-de-un-array" }, { id: "atributos-de-un-array" }, { id: "dimensión" }, { id: "forma" }, { id: "tamaño" }, { id: "posiciones" }, { id: "ordenar-arrays" }],
+          {
+            bloquesReemplazados: {
+              ...conPrefijo(NUMPY, [
+                "a = np.array([1, 2, 3])\nprint(a)",
+                "# Creo un array de ceros con dos elementos\na_ceros = np.zeros(2)\nprint(a_ceros)",
+                "# Creo un array de unos con dos elementos\na_unos = np.ones(2)\nprint(a_unos)",
+                "# Creo un array con un rango que empieza en 2 hasta 9 y va de 2 en 2.\na_rango = np.arange(2, 9, 2)\nprint(a_rango)",
+                "# Creo un array con un rango formado por 4 números\n# que empieza en 2 hasta 10 (incluidos).\na_rango_2 = np.linspace(2, 10, num=4)\nprint(a_rango_2)",
+                "matriz = np.array([[1, 2, 3], [4, 5, 6]])\n\nprint(matriz)",
+                "a = np.array([2, 1, 5, 3, 7, 4, 6, 8])\n\nprint(np.sort(a))\nprint(a) # a no cambió",
+              ]),
+              ...conPrefijo(conLineas(NUMPY, MATRIZ), [
+                "# Número de ejes o dimensiones de la matriz\nmatriz.ndim",
+                "# (n = filas, m = columnas)\nmatriz.shape",
+                "# Número total de elementos de la matriz: 2 filas x 3 columnas = 6 elementos\nmatriz.size",
+                "print('Elemento de la primera fila y segunda columna: ', matriz[0, 1])",
+                "print('Los elementos de la primera fila, columnas 0 y 1: ', matriz[0, 0:2])",
+                "print('Los elementos de la segunda columna, filas 0 y 1: ', matriz[0:2, 1])",
+              ]),
+            },
+          }
+        ),
+        chequeo("chequeo-arrays", "Chequeo rápido", [
+          pregunta(
+            "matriz = np.array([[1, 2, 3], [4, 5, 6]])\nprint(matriz[1, 2])\n\n¿Qué se imprime?",
+            ["2", "6", "Da un error: hay que escribir matriz[1][2]"],
+            1,
+            "Primero va la fila (1, la segunda) y después la columna (2, la tercera)."
+          ),
+          pregunta(
+            "print(np.linspace(0, 10, num=3))\n\n¿Qué se imprime?",
+            ["[0 3 6 9]", "[ 0.  5. 10.]", "[0.         3.33333333 6.66666667]"],
+            1,
+            "linspace reparte num valores entre el inicio y el final, y el final sí se incluye."
+          ),
+          pregunta(
+            "m = np.array([[1, 2], [3, 4], [5, 6]])\nprint(m.shape)\n\n¿Qué se imprime?",
+            ["(2, 3)", "6", "(3, 2)"],
+            2,
+            "shape devuelve (filas, columnas): 3 filas de 2 elementos. 6 es size, la cantidad total de elementos."
+          ),
+        ]),
+        lectura(
+          "operaciones-arrays",
+          "Operaciones con arrays",
+          [{ id: "operaciones-aritméticas-utilizando-array" }],
+          {
+            bloquesReemplazados: {
+              ...conPrefijo(conLineas(NUMPY, LISTAS_A_B), [
+                "# add() para sumar elemento a elemento de a y b\nc = np.add(a, b)\nprint(c)",
+              ]),
+              ...conPrefijo(NUMPY, [
+                "x = np.array([0,  1, 2, 3, 4, 5, 6, 7, 8, 9, 10])\ny = 3 * x + 2\nprint(y)",
+                "a = np.array([1, 3, 5, 7])\nb = np.array([1, 1, 2, 2])",
+                "# Ejemplo de seno\nprint(\"Seno de π / 2:\", np.sin(np.pi / 2))\n\n# Ejemplo de arcoseno\nprint(np.arcsin(1))",
+                "# Ejemplo de coseno\nprint(\"Coseno de π:\", np.cos(np.pi))\n\n# Ejemplo de arcocoseno\nprint(\"Arcocoseno de -1:\", np.arccos(-1))",
+                "# Ejemplo de tangente:\nprint(\"Tangente de 0:\", np.tan(0))\n\n# Ejemplo de arcotangente:\nprint(\"Arcotangente de 0:\", np.arctan(0))",
+                "np.pi",
+                "print(\"De grados [90, 180, 270, 360] a radianes:\",\n      np.deg2rad([90, 180, 270, 360]))\n\nprint(\"De radianes [π/2, π, 1.5*π, 2*π] a grados:\",\n      np.rad2deg([np.pi/2, np.pi, 1.5*np.pi, 2*np.pi]))",
+                "# Crear arreglos\narreglo_1 = np.array([1, 2])\narreglo_2 = np.array([3, 4])\n\n# Crear matrices\nmatriz_1 = np.array([[1, 3], [5, 7]])\nmatriz_2 = np.array([[2, 6], [4, 8]])",
+                "print(\"Matriz de identidad de 3x3: \\n\", np.eye(3))",
+                "data = np.array([[1, 2], [5, 3], [4, 6]])",
+              ]),
+              ...conPrefijo(conLineas(NUMPY, ARRAYS_A_B), [
+                "resultado_1 = a + b\nprint(\"Suma usando +:\", resultado_1)\n\nresultado_2 = np.add(a, b)\nprint(\"Suma usando add():\", resultado_2)",
+                "resultado_1 = a - b\nprint(\"Resta usando -:\", resultado_1)\n\nresultado_2 = np.subtract(a, b)\nprint(\"Resta usando subtract():\", resultado_2)",
+                "resultado_1 = a * b\nprint(\"Multiplicación usando *:\", resultado_1)\n\nresultado_2 = np.multiply(a, b)\nprint(\"Multiplicación usando multiply():\", resultado_2)",
+                "resultado_1 = a / b\nprint(\"División usando /:\", resultado_1)\n\nresultado_2 = np.divide(a, b)\nprint(\"División usando divide():\", resultado_2)",
+                "resultado_1 = a ** b\nprint(\"Potencia usando **:\", resultado_1)\n\nresultado_2 = np.power(a, b)\nprint(\"Potencia usando power():\", resultado_2)",
+              ]),
+              ...conPrefijo(conLineas(NUMPY, ARRAY_A), [
+                "b = np.array([2, 2, 2, 2])\n\nresultado_1 = a * b\nprint(\"Usando un vector b = [2, 2, 2, 2]:\", resultado_1)\n\nresultado_2 = a * 2\nprint(\"Usando un escalar b = 2:\", resultado_2)",
+              ]),
+              ...conPrefijo(conLineas(NUMPY, ARREGLOS), [
+                "print(\"Producto escalar entre el array 1 y 2: \\n\", np.dot(arreglo_1, arreglo_2))",
+              ]),
+              ...conPrefijo(conLineas(NUMPY, MATRICES), [
+                "print(\"Producto vectorial entre la matriz 1 y 2: \\n\", np.dot(matriz_1, matriz_2))",
+              ]),
+              ...conPrefijo(conLineas(NUMPY, MATRIZ_1), [
+                "print(\"Traspuesta de la matriz 1: \\n\", np.transpose(matriz_1))",
+                "print(\"Inversa de la matriz 1: \\n\", np.linalg.inv(matriz_1))",
+                "print(\"Determinante de la matriz 1: \\n\", np.linalg.det(matriz_1))",
+              ]),
+              ...conPrefijo(conLineas(NUMPY, DATA), [
+                "print(\"Valor máximo de todo el array: \", data.max())\nprint(\"Valores máximos de cada columna: \", data.max(axis=0))",
+                "print(\"Valor mínimo de todo el array: \", data.min())\nprint(\"Valores mínimos de cada fila: \", data.min(axis=1))",
+                "print(\"Suma de todos los elementos del array: \", data.sum())\nprint(\"Suma de los elementos de cada fila: \", data.sum(axis=1))",
+                "print(\"Promedio de todos los elementos del array: \", data.mean())\nprint(\"Promedio de los elementos de cada columna: \", data.mean(axis=0))",
+              ]),
+            },
+          }
+        ),
+        chequeo("chequeo-operaciones", "Chequeo rápido", [
+          pregunta(
+            "a = np.array([1, 2, 3])\nprint(a * 2)\n\n¿Qué se imprime?",
+            ["[1, 2, 3, 1, 2, 3]", "[2 4 6]", "Da un error"],
+            1,
+            "Con un array, la operación se aplica a cada elemento. Con la lista [1, 2, 3], en cambio, * 2 la repite."
+          ),
+          pregunta(
+            "data = np.array([[1, 2], [5, 3]])\nprint(data.max(axis=0))\n\n¿Qué se imprime?",
+            ["[2 5]", "[5 3]", "5"],
+            1,
+            "axis=0 es el eje de las filas: compara las filas entre sí, posición por posición, y deja un máximo por columna. Con axis=1 se comparan las columnas y queda uno por fila: [2 5]. Sin axis, da el máximo de todo el array: 5."
+          ),
+          pregunta(
+            "a = np.array([3, 1, 2])\nb = np.sort(a)\nprint(a)\n\n¿Qué se imprime?",
+            ["[1 2 3]", "None", "[3 1 2]"],
+            2,
+            "np.sort no modifica a: devuelve un array nuevo, ordenado, que quedó guardado en b. Para ver [1 2 3] hay que imprimir b."
+          ),
+        ]),
+        ejercicios(
+          "guia-6-numpy",
+          "NumPy",
+          "Antes de ver Pandas, resolvé los ejercicios 1 al 11 de Numpy (6.1) de la Guía 6. El 12 es un desafío opcional.",
+          "guias/_guia_6.qmd",
+          "numpy"
+        ),
+        lectura(
+          "series",
+          "Pandas: Series",
+          [{ id: "pandas", soloIntro: true }, { id: "serie" }],
+          {
+            bloquesReemplazados: {
+              ...conPrefijo(PANDAS, [
+                "# Crear serie partiendo de una lista:\nlista = [1, \"a\", 3.5]\n\npd.Series(lista)",
+                "# Crear serie partiendo de un diccionario:\ndiccionario = {\"x\": 1, \"y\": \"a\", \"z\": 3.5}\n\na = pd.Series(diccionario)\na",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LISTA), [
+                "# Crear serie partiendo de una lista, indicando el índice\npd.Series(lista, index = [\"x\", \"y\", \"z\"])",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, SERIE_A), [
+                "# Acceder al elemento de índice y:\na[\"y\"]",
+                "a + a",
+                "a * 3",
+              ]),
+            },
+          }
+        ),
+        lectura(
+          "dataframes",
+          "DataFrames",
+          [{ id: "dataframe", soloIntro: true }, { id: "de-csv-a-dataframe" }, { id: "creando-dataframes" }, { id: "atributos-y-descripción-de-un-dataframe" }],
+          {
+            archivos: ["estudiantes.csv", "personas.csv"],
+            bloquesReemplazados: {
+              ...conPrefijo(PANDAS, [
+                "data = {'columna_1': ['a', 'b', 'c', 'd', 'e', 'f'],\n        'columna_2': [2.5, 3, 0.5, None, 5, None],\n        'columna_3': [1, 3, 2, 3, 2, 3]}\n\ndf = pd.DataFrame(data)\ndf",
+                "data = {'nombre': ['José Martínez', 'Rosa Díaz', 'Javier García', 'Carmen López', 'Marisa Collado', 'Antonio Ruiz', 'Antonio Fernández',\n                   'Pilar González', 'Pedro Tenorio', 'Santiago Manzano', 'Macarena Álvarez', 'José Sanz', 'Miguel Gutiérrez', 'Carolina Moreno'],\n        'edad': [18, 32, 24, 35, 46, 68, 51, 22, 35, 46, 53, 58, 27, 20],\n        'genero': ['H', 'M', 'H', 'M', 'X', 'H', 'H', 'M', 'H', 'X', 'M', 'H', 'H', 'M'],\n        'peso': [85.0, 65.0, None, 65.0, 51.0, 66.0, 62.0, 60.0, 90.0, 75.0, 55.0, 78.0, 109.0, 61.0],\n        'altura': [1.79, 1.73, 1.81, 1.7, 1.58, 1.74, 1.72, 1.66, 1.94, 1.85, 1.62, 1.87, 1.98, 1.77],\n        'colesterol': [182.0, 232.0, 191.0, 200.0, 148.0, 249.0, 276.0, None, 241.0, 280.0, 262.0, 198.0, 210.0, 194.0]}\n\ndf = pd.DataFrame(data)\ndf",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS), [
+                "df.info()",
+                "# Nombre de cada columna\ndf.columns",
+                "# Forma del DataFrame (filas, columnas)\ndf.shape",
+                "# Número de elementos del DataFrame\ndf.size",
+                "# Número de filas del DataFrame\nlen(df)",
+                "# Mostrar las primeras 3 filas.\ndf.head(3)",
+                "# Mostrar las últimas 5 filas.\ndf.tail()",
+                "df.describe()",
+                "df.count()",
+                "df['edad'].mean()",
+                "df['peso'].min()",
+                "df['peso'].max()",
+              ]),
+              ["# Si tenemos un archivo \"estudiantes.csv\" con este contenido:\n# nombre;edad;carrera\n# Ana;20;Informática\n# Juan;22;Mecánica\n\ndf = pd.read_csv('estudiantes.csv', sep=';')\n\n# Ahora df tiene:\n# - 2 filas (Ana y Juan)\n# - 3 columnas (nombre, edad, carrera)\n# - Cada columna es una Serie"]: `${PANDAS}\n\n${"# Si tenemos un archivo \"estudiantes.csv\" con este contenido:\n# nombre;edad;carrera\n# Ana;20;Informática\n# Juan;22;Mecánica\n\ndf = pd.read_csv('estudiantes.csv', sep=';')\n\n# Ahora df tiene:\n# - 2 filas (Ana y Juan)\n# - 3 columnas (nombre, edad, carrera)\n# - Cada columna es una Serie"}\n\ndf`,
+            },
+          }
+        ),
+        chequeo("chequeo-dataframes", "Chequeo rápido", [
+          pregunta(
+            "df = pd.DataFrame({'nota': [8, None, 6]})\nprint(df['nota'].count())\n\n¿Qué se imprime?",
+            ["3", "Da un error por el None", "2"],
+            2,
+            "Pandas guarda el None como NaN, un dato faltante, y count() cuenta sólo los valores que no faltan."
+          ),
+          pregunta(
+            "Si no le pasamos un número, ¿cuántas filas muestra df.head()?",
+            ["Sólo la primera", "Las primeras 5", "Todas"],
+            1,
+            "head() muestra 5 filas si no le decimos cuántas, y head(3) muestra 3. tail() hace lo mismo con las últimas."
+          ),
+          pregunta(
+            "s = pd.Series([10, 20, 30], index=['x', 'y', 'z'])\nprint(s['y'])\n\n¿Qué se imprime?",
+            ["10", "Da un error: el índice tiene que ser un número", "20"],
+            2,
+            "Con un índice propio, cada elemento se busca por su índice, como las claves de un diccionario."
+          ),
+        ]),
+        lectura(
+          "acceder-dataframe",
+          "Acceder a filas y columnas",
+          [{ id: "accediendo-a-filas-de-un-dataframe" }, { id: "accediendo-a-columnas-de-un-dataframe" }],
+          {
+            archivos: ["personas.csv"],
+            bloquesReemplazados: {
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS), [
+                "# Mostrar la fila de posición 0, usando doble corchete [[]]\n# Recibe una lista de elementos a mostrar (que contiene sólo al 0)\ndf.iloc[[0]]",
+                "# Mostrar las filas de posición 0 y 3, usando doble corchete [[]]\n# Recibe una lista de elementos a mostrar\ndf.iloc[[0, 3]]",
+                "# Mostrar las filas de posiciones entre 0 hasta 3 (exclusive)\n# Usa slices\ndf.iloc[:3]",
+                "# El equivalente a df.iloc[:3] es el uso de head(3)\ndf.head(3)",
+                "# Mostrar la columna \"nombre\", como Serie\ndf['nombre']",
+                "# Mostrar la columna \"nombre\", como DataFrame\ndf[['nombre']]",
+                "# Mostrar más de una columna: \"nombre\" y \"edad\"\ndf[['nombre', 'edad']]",
+                "# Promedio de la columna 'edad': un número\ndf['edad'].mean()",
+                "# Con doble corchete: una Serie con el promedio de cada columna\ndf[['edad']].mean()",
+              ]),
+            },
+          }
+        ),
+        lectura(
+          "modificar-dataframe",
+          "Modificar un DataFrame",
+          [{ id: "modificar-un-dataframe" }, { id: "insertar-filas" }, { id: "modificar-un-valor" }],
+          {
+            archivos: ["personas.csv"],
+            bloquesReemplazados: {
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS), [
+                "# Reemplazo \"nombre\" por \"nombre y apellido\"\ndf = df.rename(columns={\"nombre\": \"nombre y apellido\"})\ndf.head() # para que veamos el cambio de nombre en la columna",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR), [
+                "# Valores de la nueva columna\ndireccion = [\"CABA\", \"Bs As\", \"Bs As\", \"Bs As\", \"CABA\", \"Bs As\", \"CABA\", \"CABA\", \"CABA\", \"CABA\", \"CABA\", \"Bs As\", \"CABA\", \"CABA\"]\n\n# Insertar la columna \"direccion\" en la posición 3 de columnas:\ndf.insert(3, \"direccion\", direccion)\ndf.head() # para que veamos que la columna nueva se agregó",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION), [
+                "# Crear la columna \"IMC\"\ndf[\"IMC\"] = df[\"peso\"] / df[\"altura\"]**2\ndf.head()",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION, IMC), [
+                "df_copy = df.copy() # Hacemos una copia, para que no nos afecte el original\ndni = [12345678, 23456789, 34567890, 45678901, 56789012, 67890123, 78901234, 89012345, 90123456, 13579246, 24681357, 35792468, 46813579, 57924681]\ndf_copy[\"dni\"] = dni\ndf_copy.head()",
+                "# Valores de la nueva fila\nnueva_fila = ['Carlos Rivas', 30, 'H', \"CABA\", 70.0, 1.75, 203.0, 22.86]\n\n# Insertamos al final del DataFrame\nlargo = len(df) # la cantidad de filas: 14\ndf.loc[largo] = nueva_fila\ndf.tail() # Para ver que se agregó al final",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION, IMC, COPIA), [
+                "# Elimino la columna \"direccion\" de la copia. También podría hacer: `del df_copy[\"direccion\"]`\ndf_copy = df_copy.drop('direccion', axis=1)",
+              ], "df_copy.head()"),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION, IMC, COPIA), [
+                "# Elimino la fila 13 (la última) de la copia\ndf_copy = df_copy.drop(13, axis=0)",
+              ], "df_copy.tail()"),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION, IMC, VALORES_NUEVA_FILA), [
+                "fila = pd.DataFrame([nueva_fila], columns=df.columns)\ndf = pd.concat([df, fila], ignore_index=True)",
+              ], "df.tail()"),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION, IMC, NUEVA_FILA), [
+                "df.loc[2, 'peso'] = 92\ndf.head()",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION, IMC, NUEVA_FILA, PESO), [
+                "df['genero'] = df['genero'].map({'H': 'M', 'M': 'F', 'X': 'X'})\ndf.head()",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS, RENOMBRAR, DIRECCION, IMC, NUEVA_FILA, PESO, GENERO), [
+                "df['direccion'] = df['direccion'].replace('Bs As', 'Buenos Aires')\ndf.head()",
+              ]),
+            },
+          }
+        ),
+        chequeo("chequeo-modificar", "Chequeo rápido", [
+          pregunta(
+            "df = pd.DataFrame({'precio': [10, 20]})\ndf['doble'] = df['precio'] * 2\n\n¿Qué hace la segunda línea?",
+            ["Multiplica por 2 la columna precio, sin agregar nada", "Agrega la columna doble, con cada precio multiplicado por 2", "Da un error: para agregar una columna hay que usar insert"],
+            1,
+            "Como en un diccionario, asignar a una columna que no existe la crea. La cuenta se hace en cada fila, sin un for."
+          ),
+          pregunta(
+            "¿Qué permite df.insert() que no permite df['nueva'] = valores?",
+            ["Agregar una columna con valores calculados", "Agregar una fila", "Elegir en qué posición queda la columna nueva"],
+            2,
+            "Las dos formas agregan una columna, pero df['nueva'] = valores siempre la deja al final."
+          ),
+          pregunta(
+            "df.loc[2, 'peso'] = 92\n\n¿Qué hace?",
+            ["Cambia por 92 el peso de la fila con índice 2", "Agrega una fila nueva en la posición 2", "Cambia por 92 todos los pesos hasta la fila 2"],
+            0,
+            "loc[fila, columna] apunta a un solo valor. Con loc[fila] y una lista de valores, en cambio, se agrega o reemplaza una fila entera."
+          ),
+        ]),
+        lectura(
+          "filtrar",
+          "Filtrar, ordenar y contar",
+          [{ id: "filtrar-un-dataframe" }, { id: "ordenando-y-contando" }],
+          {
+            archivos: ["personas_modificado.csv"],
+            bloquesReemplazados: {
+              ...conPrefijo(conLineas(PANDAS, LEER_PERSONAS_MODIFICADO), [
+                "# Seleccionar aquellas personas menores de 40 años\n# La condición es que la columna 'edad' del dataframe tenga valor menor a 40\ndf[ df['edad'] < 40 ]",
+                "# Seleccionar aquellas personas de genero femenino y menores de 40 años:\ndf[ (df['edad'] < 40) & (df['genero'] == 'F') ]",
+                "# Seleccionar aquellas personas cuyo peso es 60kg o 90kg:\ndf[(df['peso'] == 60.0) | (df['peso'] == 90.0)]",
+                "df['IMC'].isnull()",
+                "df[df['IMC'].isnull()]",
+                "df[df['IMC'].notnull()]",
+                "df.sort_values(by=['nombre y apellido'], ascending=[True])",
+                "df.sort_values(by=['genero', 'nombre y apellido'], ascending=[True, True])",
+                "df['direccion'].value_counts()",
+              ]),
+            },
+          }
+        ),
+        chequeo("chequeo-filtrar", "Chequeo rápido", [
+          pregunta(
+            "df = pd.DataFrame({'nombre': ['Ana', 'Luis', 'Sol'], 'edad': [20, 35, 28]})\ndf[df['edad'] > 25]\n\n¿Qué filas muestra?",
+            ["Sólo la de Luis", "Sólo la de Ana", "Las de Luis y Sol"],
+            2,
+            "df['edad'] > 25 da True o False para cada fila, y df[...] se queda con las filas que dieron True."
+          ),
+          pregunta(
+            "Para filtrar con dos condiciones que se tienen que cumplir a la vez, ¿qué se usa?",
+            ["and, como en un if", "&, con cada condición entre paréntesis", "+, para sumar las condiciones"],
+            1,
+            "En los filtros de Pandas, & significa «y» y | significa «o». Con and, Python da un error."
+          ),
+          pregunta(
+            "s = pd.Series(['CABA', 'Bs As', 'CABA'])\nprint(s.value_counts()['CABA'])\n\n¿Qué se imprime?",
+            ["1", "2", "['CABA', 'CABA']"],
+            1,
+            "value_counts() cuenta cuántas veces aparece cada valor de la columna."
+          ),
+        ]),
+        ejercicios(
+          "guia-6-pandas",
+          "Operaciones con DataFrames",
+          "Antes de ver archivos CSV con Pandas, resolvé los ejercicios 1 al 24 de Operaciones Básicas con DataFrames (6.2.1) de la Guía 6.",
+          "guias/_guia_6.qmd",
+          "operaciones-básicas-con-dataframes"
+        ),
+        lectura(
+          "csv",
+          "Archivos CSV con Pandas",
+          [{ id: "trabajando-con-archivos-csv" }, { id: "manejo-de-errores-en-pandas" }, { id: "conclusiones" }],
+          {
+            archivos: ["datos.csv"],
+            bloquesReemplazados: {
+              ...conPrefijo(conLineas(PANDAS, LEER_DATOS), [
+                "# Guardar el DataFrame en un archivo CSV\ndf.to_csv('nuevo_archivo.csv', index=False)",
+                "try:\n    valores = df['columna_inexistente']\nexcept KeyError:\n    print(\"La columna no existe en el DataFrame\")",
+                "# Si intentamos sumar una columna de texto con un número\ntry:\n    resultado = df['nombre'] + 5\nexcept TypeError:\n    print(\"No se puede realizar esta operación con estos tipos de datos\")",
+              ]),
+              ["import pandas as pd\n\n# Leer un archivo CSV\ndf = pd.read_csv('datos.csv')"]: `${"import pandas as pd\n\n# Leer un archivo CSV\ndf = pd.read_csv('datos.csv')"}\n\ndf`,
+              ["df = pd.read_csv('datos.csv', sep=';')"]: `${PANDAS}\n\n${"df = pd.read_csv('datos.csv', sep=';')"}\n\ndf`,
+            },
+          }
+        ),
+        lectura(
+          "integrador",
+          "Ejemplo integrador",
+          [{ id: "ejemplo-integrador-filtrar-notas-de-un-alumno" }],
+          {
+            archivos: ["alumnos.csv"],
+            bloquesFijos: ["copiar_notas_alumno('alumnos.csv', 12345678)", "df = pd.read_csv(archivo_entrada, sep=';')", "df_filtrado = df[df['dni'] == dni_buscado]", "ruta_salida = f\"{dni_buscado}.csv\"\ndf_filtrado.to_csv(ruta_salida, sep=';', index=False)"],
+            bloquesReemplazados: {
+              ["import pandas as pd\n\ndef copiar_notas_alumno(archivo_entrada, dni_buscado):\n    # Paso 1: Leer el archivo CSV con Pandas\n    # Usamos sep=';' porque el separador es punto y coma\n    df = pd.read_csv(archivo_entrada, sep=';')\n\n    # Paso 2: Filtrar las filas donde el DNI coincide\n    # Esto nos devuelve un nuevo DataFrame solo con las filas del alumno buscado\n    df_filtrado = df[df['dni'] == dni_buscado]\n\n    # Paso 3: Guardar el resultado en un nuevo archivo CSV\n    # El nombre del archivo será el DNI con extensión .csv\n    ruta_salida = f\"{dni_buscado}.csv\"\n    df_filtrado.to_csv(ruta_salida, sep=';', index=False) # Esto es lo mismo que usar open(ruta_salida, \"w\") + writelines."]: `${"import pandas as pd\n\ndef copiar_notas_alumno(archivo_entrada, dni_buscado):\n    # Paso 1: Leer el archivo CSV con Pandas\n    # Usamos sep=';' porque el separador es punto y coma\n    df = pd.read_csv(archivo_entrada, sep=';')\n\n    # Paso 2: Filtrar las filas donde el DNI coincide\n    # Esto nos devuelve un nuevo DataFrame solo con las filas del alumno buscado\n    df_filtrado = df[df['dni'] == dni_buscado]\n\n    # Paso 3: Guardar el resultado en un nuevo archivo CSV\n    # El nombre del archivo será el DNI con extensión .csv\n    ruta_salida = f\"{dni_buscado}.csv\"\n    df_filtrado.to_csv(ruta_salida, sep=';', index=False) # Esto es lo mismo que usar open(ruta_salida, \"w\") + writelines."}\n\ncopiar_notas_alumno('alumnos.csv', 12345678)`,
+            },
+          }
+        ),
+        chequeo("chequeo-csv", "Chequeo rápido", [
+          pregunta(
+            "datos.csv separa las columnas con punto y coma (;). ¿Cómo se lee con Pandas?",
+            ["pd.read_csv('datos.csv', sep=';')", "pd.read_csv('datos.csv')", "open('datos.csv', sep=';')"],
+            0,
+            "read_csv separa por comas si no le decimos otra cosa. Con sep=';' separa por punto y coma."
+          ),
+          pregunta(
+            "¿Para qué sirve index=False en df.to_csv('nuevo.csv', index=False)?",
+            ["Para que el índice no se guarde como una columna más", "Para que no se guarden los nombres de las columnas", "Para agregar al final del archivo, como el modo 'a'"],
+            0,
+            "Sin index=False, el archivo tendría una primera columna con el índice del DataFrame (0, 1, 2…)."
+          ),
+          pregunta(
+            "Después de df = pd.read_csv('datos.csv'), ¿hay que cerrar el archivo?",
+            ["Sí, con df.close()", "Sí, salvo que se use with", "No: read_csv lee todo el archivo y lo cierra solo"],
+            2,
+            "El DataFrame queda en memoria y el archivo ya está cerrado. Con open(), en cambio, sí hay que cerrarlo o usar with."
+          ),
+        ]),
+        ejercicios(
+          "guia-6-csv",
+          "Archivos CSV",
+          "Antes de ver Matplotlib, resolvé los ejercicios de Lectura y Escritura de Archivos CSV (6.2.2) de la Guía 6.",
+          "guias/_guia_6.qmd",
+          "lectura-y-escritura-de-archivos-csv"
+        ),
+        lectura(
+          "graficos",
+          "Matplotlib: primeros gráficos",
+          [{ id: "matplotlib", soloIntro: true }, { id: "introducción-1" }, { id: "creando-una-figura" }],
+          {
+            bloquesFijos: ["plt.show()"],
+            bloquesReemplazados: {
+              ...conPrefijo(PLT, [
+                "# Grafico elemental\nx = [0,2,10,11,18,25]\ny = [0,1,2,3,4,5]\n\nfig, ax = plt.subplots()\n\n# Gráfico de línea\nax.plot(x, y)\nplt.show()",
+                "peso = [340, 115, 200, 200, 270]\ningredientes = ['chocolate', 'manteca', 'azúcar', 'huevo', 'harina']\n\nfig, ax = plt.subplots()\n\nax.bar(ingredientes, peso) # Acá podría usarse también barh\n\nax.set_xlabel('Ingredientes')\nax.set_ylabel('Masa (g)')\n\nax.set_title(\"Receta\")\n\nplt.show()",
+                "peso = [340, 115, 200, 200, 270]\ningredientes = ['chocolate', 'manteca', 'azúcar', 'huevo', 'harina']\n\nfig, ax = plt.subplots()\n\nax.pie(peso, labels= ingredientes, autopct='%1.1f%%')\n\nax.set_title(\"Receta\")\n\nplt.show()",
+              ]),
+              ...conPrefijo(conLineas(PLT, PUNTOS), [
+                "# Gráfico de puntos\nfig2, ax2 = plt.subplots()\nax2.scatter(x, y)\nplt.show()",
+                "# Gráfico de puntos\nfig, ax = plt.subplots()\nax.scatter(x, y)\nax.grid()\nplt.show()",
+              ]),
+            },
+          }
+        ),
+        chequeo("chequeo-graficos", "Chequeo rápido", [
+          pregunta(
+            "¿Qué función se usa para hacer un gráfico de barras?",
+            ["ax.bar()", "ax.plot()", "ax.pie()"],
+            0,
+            "plot() hace un gráfico de línea, scatter() uno de puntos, bar() uno de barras y pie() uno de torta."
+          ),
+          pregunta(
+            "¿En qué orden van los pasos para hacer un gráfico?",
+            ["Mostrar, crear la figura y graficar los datos", "Graficar los datos, mostrar y recién después crear la figura", "Crear la figura, graficar los datos, personalizar y mostrar"],
+            2,
+            "plt.subplots() crea la figura; después se grafica y se agregan títulos o grilla, y al final plt.show() lo muestra."
+          ),
+          pregunta(
+            "fig, ax = plt.subplots()\nax.plot([0, 1, 2], [0, 1, 4])\nplt.show()\n\n¿Qué se ve?",
+            ["Tres puntos sueltos, sin línea", "Una línea que une los puntos (0, 0), (1, 1) y (2, 4)", "Dos líneas, una por cada lista"],
+            1,
+            "plot() recibe primero los valores de x y después los de y, y une los puntos con una línea. Para puntos sueltos se usa scatter()."
+          ),
+        ]),
+        lectura(
+          "titulos",
+          "Títulos, referencias y varias curvas",
+          [{ id: "títulos" }, { id: "referencias" }, { id: "gráficos-múltiples" }],
+          {
+            bloquesReemplazados: {
+              ...conPrefijo(PLT, [
+                "x = [0,2,10,11,18,25]   # Tiempo (min)\ny = [0,1,2,3,4,5]       # Distancia (m)\n\nfig, ax = plt.subplots()\n\nax.plot(x, y)\n\n# Mostrar el título del gráfico\nax.set_title(\"Gráfico de posición\")\n\n# Mostrar el título de los ejes\nax.set_xlabel('Tiempo (min)')\nax.set_ylabel('Distancia (m)')\n\n\nax.grid()\nplt.show()",
+                "x = [0,2,10,11,18,25]   # Tiempo (min)\ny = [0,1,2,3,4,5]       # Distancia (m)\n\nfig, ax = plt.subplots()\n\nax.plot(x, y, label='Objeto 1') # Agregar el label\n\nax.set_title(\"Gráfico de posición\")\nax.set_xlabel('Tiempo (min)')\nax.set_ylabel('Distancia (m)')\n\n# Agregar la refencia\nax.legend()\n\nax.grid()\nplt.show()",
+                "# Valores que se desean graficar\nx = [0, 1, 2, 3, 4, 5]\ny_linear = [0, 1, 2, 3, 4, 5]\ny_quadratic = [0, 1, 4, 9, 16, 25]\ny_cubic = [0, 1, 8, 27, 64, 125]\n\nfig, ax = plt.subplots()\n\n# Usamos distintos tipos de y, con distintas labels\nax.plot(x, y_linear, label='Lineal')\nax.plot(x, y_quadratic, label='Cuadrático')\nax.plot(x, y_cubic, label='Cúbico')\n\nax.set_title(\"Gráfico de múltiples curvas\")\nax.set_xlabel('x')\nax.set_ylabel('y')\nax.legend()\n\nplt.show()",
+              ]),
+            },
+          }
+        ),
+        lectura(
+          "uniendo",
+          "Uniendo bibliotecas",
+          [{ id: "uniendo-bibliotecas" }],
+          {
+            bloquesReemplazados: {
+              ...conPrefijo(PLT, [
+                "import numpy as np\n\nx = np.linspace(0, 5, 100) # Creamos un array de 100 valores entre 0 y 5\ny_linear = x # usamos x\ny_quadratic = x**2 # usamos x al cuadrado\ny_cubic = x**3 # usamos x al cubo\n\nfig, ax = plt.subplots()\n\n# Usamos distintos tipos de y\nax.plot(x, y_linear, label='Lineal')\nax.plot(x, y_quadratic, label='Cuadrático')\nax.plot(x, y_cubic, label='Cúbico')\n\nax.set_title(\"Gráfico de múltiples curvas\")\nax.set_xlabel('x')\nax.set_ylabel('y')\nax.legend()\n\nplt.show()",
+              ]),
+              ...conPrefijo(PANDAS, [
+                "data = { 'nombre': ['Bola de Nieve', 'Jerry', 'Hueso'],\n        'especie': ['gato','chinchilla', 'perro'],\n        'edad': [2.5, 3, 7],\n        'visitas': [1, 3, 2],\n        'prioridad': ['si', 'si', 'no']}\n\ndf = pd.DataFrame(data)\ndf",
+              ]),
+              ...conPrefijo(conLineas(PANDAS, PLT, MASCOTAS), [
+                "# Determino las columnas del DataFrame que queremos graficar\nx_values = df['nombre']\ny_values = df['visitas']\n\nfig, ax = plt.subplots()\n\nax.bar(x_values, y_values)\n\nax.set_xlabel('Paciente')\nax.set_ylabel('Visitas')\n\nax.set_title(\"Mascotas\")\n\nplt.show()",
+              ]),
+            },
+          }
+        ),
+        chequeo("chequeo-matplotlib", "Chequeo rápido", [
+          pregunta(
+            "Si tenemos un gráfico con varias curvas, y cada curva tiene su label, ¿qué hay que llamar para que se vean las referencias?",
+            ["ax.set_title()", "ax.legend()", "ax.grid()"],
+            1,
+            "label le pone nombre a cada curva, pero las referencias aparecen recién al llamar a legend()."
+          ),
+          pregunta(
+            "¿Qué hace ax.set_xlabel('Tiempo (min)')?",
+            ["Le pone título al gráfico", "Le pone nombre al eje x", "Cambia los valores del eje x"],
+            1,
+            "set_xlabel y set_ylabel nombran los ejes; set_title le pone título al gráfico."
+          ),
+          pregunta(
+            "¿Cómo se dibujan tres curvas en el mismo gráfico?",
+            ["Creando tres figuras con plt.subplots()", "Llamando tres veces a plt.show()", "Llamando tres veces a ax.plot() sobre el mismo ax"],
+            2,
+            "Cada plot() sobre el mismo ax agrega una curva, con otro color. Con tres figuras quedarían tres gráficos separados."
+          ),
+        ]),
+        ejercicios(
+          "guia-6-cierre",
+          "Cierre de la materia",
+          "Para terminar la unidad y la materia, resolvé los ejercicios de Matplotlib (6.3) y los 4 de Evaluación de Código de la Guía 6.",
+          "guias/_guia_6.qmd",
+          "matplotlib",
+          { id: "bonus-track-personalización-opcional", desde: "Con esto finalizamos" }
+        ),
+        lectura(
+          "bonus",
+          "Bonus: personalización",
+          [{ id: "bonus-track-personalización-opcional", hasta: "Con esto finalizamos" }],
+          {
+            bloquesReemplazados: {
+              ...conPrefijo(PLT, [
+                "nombres = ['Bola de Nieve', 'Jerry', 'Hueso', 'Señor Bigotes', 'Pelusa Dorada']\nedades = [2.5, 3, 7, 4, 1]\n\nfig, ax = plt.subplots()\nax.bar(nombres, edades)\nax.tick_params(axis='x', labelrotation=90) # rotamos 90 grados los labels del eje x\nplt.show()",
+                "x = [0,2,10,11,18,25]   # Tiempo (min)\ny = [0,1,2,3,4,5]       # Distancia (m)\n\nfig, ax = plt.subplots()\n\nax.plot(x, y, color='green', marker='^', linestyle='--', markersize=8, linewidth=1.2)\nplt.show()",
+                "x = [0,2,10,11,18,25]   # Tiempo (min)\ny = [0,1,2,3,4,5]       # Distancia (m)\n\nfig, ax = plt.subplots()\n\nax.plot(x, y, color='green', marker='^', linestyle='--', markersize=8, linewidth=1.2)\n\n#Grilla modificada\nax.grid(axis = 'y', color = 'gray', linestyle = 'dashed')\nplt.show()",
+              ]),
+            },
+            opcional: true,
+          }
         ),
       ],
     },
