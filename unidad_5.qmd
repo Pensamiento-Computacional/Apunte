@@ -147,6 +147,10 @@ Cuando se abre un archivo hay que especificar para qué lo estamos abriendo, las
 
 ![Resumen de los tipos de acceso con los que se puede abrir un archivo.](./imgs/unidad_5/tipos_acceso.png)
 
+:::{.callout-warning}
+El modo `'w'` crea el archivo si no existe y, si existe, **borra todo su contenido en el momento en que se abre**, antes de que escribamos nada. Para agregar contenido al final sin borrar lo que ya había, usamos `'a'`.
+:::
+
 Veamos ejemplos de los casos más comunes
 
 > **Ejemplo Write (w)**
