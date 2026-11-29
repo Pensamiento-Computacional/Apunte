@@ -1091,7 +1091,6 @@ Tenemos algunas operaciones que nos permiten ordenar un diccionario:
 
 | Operación | Descripción |
 |---|---|
-| `dict()` | Crea un diccionario vacío |
 | `sorted(d)` | Devuelve una lista ordenada con las claves del diccionario `d` |
 | `dict(sorted(d.items()))` | Devuelve un diccionario ordenado con las claves del diccionario `d` |
 
