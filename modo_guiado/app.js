@@ -511,7 +511,7 @@ async function vistaLectura(unidad, paso, indice) {
           "p",
           { class: "aviso" },
           unidad.yaVieronVariables
-            ? "Los bloques de código se pueden editar y ejecutar. Comparten variables entre sí, como en Colab: corrélos de arriba hacia abajo."
+            ? "Los bloques de código se pueden editar y ejecutar. Comparten variables entre sí, como en Colab: correlos de arriba hacia abajo."
             : "Los bloques de código se pueden editar y ejecutar."
         )
       : null,
