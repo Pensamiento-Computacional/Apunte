@@ -848,18 +848,18 @@ print(lista_positivos)
 ```
 
 > **Ejemplo**
-Escribir una función que reciba una lista de nombres y devuelva una lista con los mismos nombres pero con la primer letra en mayúscula.
+Escribir una función que reciba una lista de nombres y devuelva una lista con los mismos nombres pero en mayúscula.
 
 ```{python}
-def capitalizar_nombre(nombre):
-  return nombre.capitalize()
+def pasar_a_mayuscula(nombre):
+  return nombre.upper()
 
-def capitalizar_lista(lista):
-  return list(map(capitalizar_nombre, lista))
+def pasar_lista_a_mayuscula(lista):
+  return list(map(pasar_a_mayuscula, lista))
 
 lista = ["pilar", "barbie", "violeta"]
-lista_capitalizada = capitalizar_lista(lista)
-print(lista_capitalizada)
+lista_mayuscula = pasar_lista_a_mayuscula(lista)
+print(lista_mayuscula)
 ```
 
 :::{.callout-note}
