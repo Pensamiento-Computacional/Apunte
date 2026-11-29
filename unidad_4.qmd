@@ -288,17 +288,27 @@ print(c)
 
 :::{.callout-warning}
 ### ¡Cuidado!
-Si estamos desempaquetando una tupla de largo $k$, pero lo hacemos en una cantidad de variables menor a $k$, se producirá un error.
+Si estamos desempaquetando una tupla de largo $k$, pero lo hacemos en una cantidad de variables distinta de $k$ (menos o más), se producirá un error.
+
+Con menos variables:
 
 ```python
 d = (1, 2, 3)
 a, b = d
 ```
 
-Obtendremos:
 ```error
 ValueError: too many values to unpack
-o
+```
+
+Con más variables:
+
+```python
+d = (1, 2, 3)
+a, b, c, e = d
+```
+
+```error
 ValueError: not enough values to unpack
 ```
 :::
