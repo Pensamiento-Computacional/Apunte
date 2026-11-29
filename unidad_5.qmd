@@ -238,7 +238,7 @@ archivo.close()
 Como dijimos más arriba, un archivo debería estar abierto la **menor cantidad de tiempo posible**: lo abrimos justo cuando lo vamos a usar y lo cerramos apenas terminamos. Tenemos que pensar la forma de armar nuestro código para que los cálculos que no necesitan el archivo se hagan antes de abrirlo o después de cerrarlo.
 :::
 
-Pero hay un problema: si entre el `open()` y el `close()` ocurre un error, el programa se corta antes de llegar al `close()` y el archivo queda abierto. Para evitarlo, la forma recomendada de abrir archivos es con la sentencia `with`, que cierra el archivo automáticamente al terminar el bloque, **incluso si ocurre un error** adentro.
+Una forma de asegurarse de no olvidarnos de usar `close()` y de que un archivo se cierre es utilizar la sentencia `with open...`. Esta sentencia se encarga de cerrar el archivo automáticamente al finalizar el bloque de código que se le pasa.
 
 ``` python
 with open(ruta_archivo) as archivo:
@@ -355,7 +355,7 @@ necesite, se lo debe cerrar.
 - Los archivos de texto se pueden procesar línea por línea o leyendo la totalidad del archivo y guardándolo en memoria. La elección depende del tamaño del archivo: si es muy grande, cargarlo entero ocupa demasiada memoria y conviene leerlo línea por línea.
 - Un archivo debe quedar abierto el menor tiempo posible, porque mientras está abierto otros programas pueden encontrarlo bloqueado, vacío o a medio escribir. Por eso, cuando el volumen lo permite, preparamos el contenido antes de abrir el archivo para escribir.
 - No abrimos y cerramos un archivo una vez por cada línea: lo abrimos una vez, hacemos todo lo que necesitamos y lo cerramos.
-- La forma recomendada de abrir archivos es con `with`, que los cierra aunque ocurra un error.
+- La forma recomendada de abrir archivos es con `with`, que los cierra automáticamente.
 - El manejo de archivos requiere analizar cada caso particular y decidir la forma en la cual interactuaremos con el mismo.
 
 ## Colab y Archivos
@@ -507,7 +507,7 @@ Como se ve en el ejemplo se "envuelve" la operación que puede generar ese tipo 
 Es **extremadamente importante** que el bloque `try` **sólo tenga dentro** la porción de código que **tiene posibilidad de romper**. No es correcto colocar todo nuestro código dentro del try, porque si tenemos varios posibles puntos de falla, deberían tratarse por separado. Adicionalmente, es una mala práctica tener demasiado código dentro de un bloque try, cuando es innecesario.
 :::
 
-Con archivos, `try` y `with` se combinan bien: `try` atrapa el error si el archivo no existe y `with` garantiza que, si se llegó a abrir, se cierre.
+En el siguiente ejemplo podemos ver cómo, usando `try` y `with`, podemos intentar abrir y leer un archivo, y en el caso de que falle, ejecutar el bloque de código del `except`.
 
 ``` python
 try:
