@@ -954,7 +954,7 @@ for dia in materias:
     print(f"El {dia} tengo que cursar las materias {materias[dia]}")
 ```
 
-También podemos obtener las claves del diccionario como una lista usando el método `keys()`:
+También podemos obtener las claves del diccionario usando el método `keys()`. Este método devuelve un elemento *iterable*: a fines prácticos, lo podemos recorrer con un `for` como lo haríamos con cualquier lista, aunque no podemos acceder a sus elementos por índice. Lo mismo pasa con `values()` e `items()`, que vemos a continuación.
 
 ```{python}
 for dia in materias.keys():
@@ -972,7 +972,7 @@ for codigos in materias.values():
 Nótese que en este último ejemplo, no podemos obtener la clave a partir de los valores. Por eso no imprimimos los `días`.
 
 #### Por Clave-Valor
-Para iterar sobre los pares clave-valor de un diccionario, podemos usar el método `items()`, que nos devuelve un conjunto de tuplas donde el primer elemento de cada una es una clave y el segundo, su valor asociado `(clave,valor)`:
+Para iterar sobre los pares clave-valor de un diccionario, podemos usar el método `items()`, que nos devuelve un iterable de tuplas donde el primer elemento de cada una es una clave y el segundo, su valor asociado `(clave,valor)`:
 
 ```{python}
 for tupla in materias.items():
@@ -1019,9 +1019,9 @@ Cuando se recibe una clave, se le calcula su *hash* y se busca en el diccionario
 | `del d[k]` | Elimina la clave `k` y su valor asociado del diccionario `d` |
 | `k in d` | Devuelve `True` si la clave `k` se encuentra en el diccionario `d`, `False` en caso contrario |
 | `len(d)` | Devuelve la cantidad de pares clave-valor del diccionario `d` |
-| `d.keys()` | Devuelve una lista con las claves del diccionario `d` |
-| `d.values()` | Devuelve una lista con los valores del diccionario `d` |
-| `d.items()` | Devuelve una lista de tuplas con los pares clave-valor del diccionario `d` |
+| `d.keys()` | Devuelve un iterable con las claves del diccionario `d` |
+| `d.values()` | Devuelve un iterable con los valores del diccionario `d` |
+| `d.items()` | Devuelve un iterable de tuplas con los pares clave-valor del diccionario `d` |
 | `d.copy()` | Devuelve una copia del diccionario `d` |
 | `d.pop(k)` | Elimina la clave `k` y su valor asociado del diccionario `d`, y devuelve el valor asociado |
 | `d.get(k, v)` | Devuelve el valor asociado a la clave `k` si la clave existe, o el valor `v` en caso contrario |
