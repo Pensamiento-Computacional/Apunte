@@ -40,14 +40,15 @@ const lectura = (id, titulo, secciones, extra = {}) => ({
   ...extra,
 });
 
-const chequeo = (id, titulo, pregunta, opciones, correcta, explicacion) => ({
+// correcta: índice de la opción correcta.
+const pregunta = (texto, opciones, correcta, explicacion) => ({ pregunta: texto, opciones, correcta, explicacion });
+
+// Un chequeo se completa cuando se respondieron bien todas sus preguntas.
+const chequeo = (id, titulo, preguntas) => ({
   id,
   tipo: TIPO_PASO.CHEQUEO,
   titulo,
-  pregunta,
-  opciones,
-  correcta,
-  explicacion,
+  preguntas,
 });
 
 // Los ejemplos de slicing del apunte son capturas de pantalla; acá se muestran como código ejecutable.
@@ -101,18 +102,26 @@ export const PLAN = {
           { id: "sistema-operativo" },
         ]),
         lectura("algoritmo", "Algoritmos", [{ id: "algoritmo" }]),
-        chequeo(
-          "chequeo-algoritmo",
-          "Chequeo rápido",
-          "¿Cuál de estas frases describe a un algoritmo?",
-          [
-            "Una serie finita de pasos precisos para alcanzar un objetivo.",
-            "Un programa que sólo puede ejecutar una computadora.",
-            "Una lista de pasos que puede ser ambigua si el objetivo queda claro.",
-          ],
-          0,
-          "Un algoritmo no necesita una computadora, y sus pasos tienen que ser precisos: nada de ambigüedades."
-        ),
+        chequeo("chequeo-algoritmo", "Chequeo rápido", [
+          pregunta(
+            "¿Cuál de estas frases describe a un algoritmo?",
+            ["Una serie finita de pasos precisos para alcanzar un objetivo.", "Un programa que sólo puede ejecutar una computadora.", "Una lista de pasos que puede ser ambigua si el objetivo queda claro."],
+            0,
+            "Un algoritmo no necesita una computadora, y sus pasos tienen que ser precisos: nada de ambigüedades."
+          ),
+          pregunta(
+            "¿Qué quiere decir que los pasos de un algoritmo sean «finitos»?",
+            ["Que el algoritmo tiene pocos pasos.", "Que en algún momento el algoritmo tiene que terminar.", "Que el algoritmo sólo sirve para un problema puntual."],
+            1,
+            "Los pasos no pueden ser infinitos: en algún momento el algoritmo termina."
+          ),
+          pregunta(
+            "Al crear un algoritmo, ¿cuál es el primer paso?",
+            ["Dividir el problema en partes.", "Escribir la versión final y probarla.", "Analizar el problema: entender el objetivo y sus casos puntuales."],
+            2,
+            "Primero hay que entender qué se pide. Después vienen el borrador, la división en partes y el ensamble."
+          ),
+        ]),
         ejercicios(
           "guia-1-descomposicion",
           "Ejercicios de descomposición",
@@ -129,14 +138,26 @@ export const PLAN = {
           { id: "lenguaje-python", soloIntro: true },
           { id: "hola-mundo" },
         ]),
-        chequeo(
-          "chequeo-print",
-          "Chequeo rápido",
-          'Si ejecutás print("Hola, Mundo!"), ¿qué aparece en pantalla?',
-          ["Hola, Mundo!", '"Hola, Mundo!" (con las comillas)', "Nada: hace falta un return"],
-          0,
-          "Las comillas indican que es un texto literal, pero no se imprimen."
-        ),
+        chequeo("chequeo-print", "Chequeo rápido", [
+          pregunta(
+            "Si ejecutás print(\"Hola, Mundo!\"), ¿qué aparece en pantalla?",
+            ["\"Hola, Mundo!\" (con las comillas)", "Nada: hace falta un return", "Hola, Mundo!"],
+            2,
+            "Las comillas indican que es un texto literal, pero no se imprimen."
+          ),
+          pregunta(
+            "¿Qué es un programa?",
+            ["Cualquier serie de pasos, aunque nadie la pueda ejecutar.", "Un algoritmo escrito en un lenguaje de programación.", "El componente físico de una computadora."],
+            1,
+            "Un programa es un algoritmo escrito en un lenguaje de programación, para que una computadora lo pueda ejecutar."
+          ),
+          pregunta(
+            "¿Por qué un lenguaje de programación no admite ambigüedades?",
+            ["Porque sólo lo usan personas expertas.", "Porque la computadora interpreta las instrucciones al pie de la letra, sin sentido común.", "Porque Python corrige solo lo que está mal escrito."],
+            1,
+            "La computadora no adivina lo que quisimos decir: hace exactamente lo que dice cada instrucción."
+          ),
+        ]),
         lectura("colab", "Google Colab", [{ id: "anexo-google-colab" }]),
         ejercicios(
           "guia-1-primer-programa",
@@ -162,14 +183,26 @@ export const PLAN = {
         ]),
         lectura("valores", "Valores y tipos", [{ id: "valores-y-tipos" }]),
         lectura("variables", "Variables", [{ id: "variables" }]),
-        chequeo(
-          "chequeo-variables",
-          "Chequeo rápido",
-          "x = 5\ny = x + 2\nprint(y * 2)\n\n¿Qué se imprime?",
-          ["7", "14", "x + 2 * 2"],
-          1,
-          "y guarda 7 (5 + 2), y después se imprime 7 * 2 = 14."
-        ),
+        chequeo("chequeo-variables", "Chequeo rápido", [
+          pregunta(
+            "x = 5\ny = x + 2\nprint(y * 2)\n\n¿Qué se imprime?",
+            ["7", "14", "x + 2 * 2"],
+            1,
+            "y guarda 7 (5 + 2), y después se imprime 7 * 2 = 14."
+          ),
+          pregunta(
+            "¿De qué tipo es el valor 3.5?",
+            ["int", "float", "str"],
+            1,
+            "Los números con parte decimal son float; los enteros, int."
+          ),
+          pregunta(
+            "print(\"primero\")\nprint(\"segundo\")\n\n¿En qué orden se imprimen los textos?",
+            ["segundo y después primero", "primero y después segundo", "Los dos a la vez, en el mismo renglón"],
+            1,
+            "Python ejecuta las líneas de arriba hacia abajo, una después de la otra."
+          ),
+        ]),
         ejercicios(
           "guia-2-primeros",
           "Primeros programas",
@@ -178,18 +211,26 @@ export const PLAN = {
           "ejercicios-de-programación"
         ),
         lectura("funciones", "Funciones", [{ id: "funciones" }]),
-        chequeo(
-          "chequeo-return",
-          "Chequeo rápido",
-          "¿Qué diferencia hay entre return y print dentro de una función?",
-          [
-            "Ninguna: las dos muestran el resultado.",
-            "return devuelve el valor a quien llamó la función; print sólo lo muestra en pantalla.",
-            "print devuelve el valor y return lo muestra en pantalla.",
-          ],
-          1,
-          "Las funciones de la guía devuelven con return, salvo que el enunciado diga \"imprimir\"."
-        ),
+        chequeo("chequeo-return", "Chequeo rápido", [
+          pregunta(
+            "¿Qué diferencia hay entre return y print dentro de una función?",
+            ["Ninguna: las dos muestran el resultado.", "print devuelve el valor y return lo muestra en pantalla.", "return devuelve el valor a quien llamó la función; print sólo lo muestra en pantalla."],
+            2,
+            "Las funciones de la guía devuelven con return, salvo que el enunciado diga \"imprimir\"."
+          ),
+          pregunta(
+            "def Saludar():\n    return \"Hola\"\n\nprint(saludar())\n\n¿Qué pasa al ejecutarlo?",
+            ["Da un error: saludar no está definida", "Imprime Hola", "Imprime saludar"],
+            0,
+            "Python distingue mayúsculas de minúsculas: Saludar y saludar son nombres distintos."
+          ),
+          pregunta(
+            "def doble(x):\nreturn x * 2\n\n¿Qué pasa al ejecutarlo?",
+            ["Funciona igual: la sangría es opcional", "Define la función, pero devuelve None", "Da un error: el cuerpo de la función tiene que tener sangría"],
+            2,
+            "La sangría indica qué líneas forman parte de la función. Sin ella, Python no sabe dónde empieza el cuerpo."
+          ),
+        ]),
         lectura("input", "Ingreso de datos", [{ id: "ingreso-de-datos-por-consola" }]),
         lectura("buenas-practicas", "Buenas prácticas", [
           { id: "sobre-comentarios" },
@@ -218,26 +259,50 @@ export const PLAN = {
             },
           }
         ),
-        chequeo(
-          "chequeo-slices",
-          "Chequeo rápido",
-          '¿Qué devuelve "Hola"[1:3]?',
-          ['"Ho"', '"ol"', '"ola"'],
-          1,
-          "Arranca en el índice 1 (incluido) y termina en el 3 (excluido): las posiciones 1 y 2."
-        ),
+        chequeo("chequeo-slices", "Chequeo rápido", [
+          pregunta(
+            "¿Qué devuelve \"Hola\"[1:3]?",
+            ["\"Ho\"", "\"ol\"", "\"ola\""],
+            1,
+            "Arranca en el índice 1 (incluido) y termina en el 3 (excluido): las posiciones 1 y 2."
+          ),
+          pregunta(
+            "print(7 // 2, 7 % 2)\n\n¿Qué se imprime?",
+            ["3 1", "3.5 1", "3 0.5"],
+            0,
+            "// es la división entera (7 // 2 = 3) y % es el resto (7 % 2 = 1)."
+          ),
+          pregunta(
+            "¿Cuál de estos nombres de variable sigue la convención de la materia?",
+            ["PrecioTotal", "preciototal", "precio_total"],
+            2,
+            "En Python se usa snake_case: todas las palabras en minúscula, unidas con guiones bajos."
+          ),
+        ]),
         lectura("casteo", "Input y casteo", [{ id: "input-y-casteo" }], {
           // Errata del apunte: usa edad_nueva sin definirla, y el texto dice que este código funciona.
           bloquesFijos: ['edad = input("Indique su edad: ")\nprint("Su edad es:", edad_nueva)'],
         }),
-        chequeo(
-          "chequeo-casteo",
-          "Chequeo rápido",
-          'edad = input("Edad: ")\nprint(edad + 1)\n\nSi el usuario escribe 20, ¿qué pasa?',
-          ["Imprime 21", "Imprime 201", "Da un error: input devuelve un string"],
-          2,
-          "input siempre devuelve un str. Para sumar hay que castear: int(input(...))."
-        ),
+        chequeo("chequeo-casteo", "Chequeo rápido", [
+          pregunta(
+            "edad = input(\"Edad: \")\nprint(edad + 1)\n\nSi el usuario escribe 20, ¿qué pasa?",
+            ["Imprime 21", "Imprime 201", "Da un error: input devuelve un string"],
+            2,
+            "input siempre devuelve un str. Para sumar hay que castear: int(input(...))."
+          ),
+          pregunta(
+            "nombre = \"Ana\"\nedad = 20\nprint(f\"{nombre} tiene {edad} años\")\n\n¿Qué se imprime?",
+            ["{nombre} tiene {edad} años", "nombre tiene edad años", "Ana tiene 20 años"],
+            2,
+            "En un fstring, lo que va entre llaves se reemplaza por el valor de la variable."
+          ),
+          pregunta(
+            "print(float(\"2.5\") + 1)\n\n¿Qué se imprime?",
+            ["3.5", "2.51", "Da un error"],
+            0,
+            "float(\"2.5\") convierte el texto en el número 2.5, y se le puede sumar 1."
+          ),
+        ]),
         ejercicios(
           "guia-2-cierre",
           "Cierre de la unidad",
@@ -268,14 +333,26 @@ export const PLAN = {
           { bloquesFijos: [PLANTILLA_IF] }
         ),
         lectura("logicos", "Operadores lógicos", [{ id: "operadores-lógicos" }]),
-        chequeo(
-          "chequeo-logicos",
-          "Chequeo rápido",
-          "x = 15\nprint(x > 10 and x % 2 == 0)\n\n¿Qué se imprime?",
-          ["True", "False", "15"],
-          1,
-          "x > 10 es True, pero x % 2 == 0 es False porque 15 es impar. Con and, alcanza un False para que todo sea False."
-        ),
+        chequeo("chequeo-logicos", "Chequeo rápido", [
+          pregunta(
+            "x = 15\nprint(x > 10 and x % 2 == 0)\n\n¿Qué se imprime?",
+            ["True", "15", "False"],
+            2,
+            "x > 10 es True, pero x % 2 == 0 es False porque 15 es impar. Con and, alcanza un False para que todo sea False."
+          ),
+          pregunta(
+            "x = 15\nprint(x < 0 or x > 10)\n\n¿Qué se imprime?",
+            ["True", "False", "15"],
+            0,
+            "x < 0 es False, pero x > 10 es True. Con or, alcanza un True para que todo sea True."
+          ),
+          pregunta(
+            "print(10 >= 10)\n\n¿Qué se imprime?",
+            ["False", "Da un error", "True"],
+            2,
+            ">= significa «mayor o igual»: 10 es igual a 10, así que la comparación es True."
+          ),
+        ]),
         lectura(
           "if",
           "If, else y elif",
@@ -290,14 +367,26 @@ export const PLAN = {
             ],
           }
         ),
-        chequeo(
-          "chequeo-elif",
-          "Chequeo rápido",
-          'def clasificar(x):\n    if x > 10:\n        return "grande"\n    elif x > 5:\n        return "mediano"\n    else:\n        return "chico"\n\n¿Qué devuelve clasificar(20)?',
-          ['"grande"', '"mediano"', '"grande" y después "mediano"'],
-          0,
-          "20 > 10 es True, así que se ejecuta el cuerpo del if y no se evalúa nada más. De un if-elif-else se ejecuta una sola rama."
-        ),
+        chequeo("chequeo-elif", "Chequeo rápido", [
+          pregunta(
+            "def clasificar(x):\n    if x > 10:\n        return \"grande\"\n    elif x > 5:\n        return \"mediano\"\n    else:\n        return \"chico\"\n\n¿Qué devuelve clasificar(20)?",
+            ["\"mediano\"", "\"grande\"", "\"grande\" y después \"mediano\""],
+            1,
+            "20 > 10 es True, así que se ejecuta el cuerpo del if y no se evalúa nada más. De un if-elif-else se ejecuta una sola rama."
+          ),
+          pregunta(
+            "x = 3\nif x > 5:\n    print(\"grande\")\nprint(\"fin\")\n\n¿Qué se imprime?",
+            ["grande y después fin", "Nada", "fin"],
+            2,
+            "La condición es False, así que no se ejecuta el cuerpo del if. print(\"fin\") está fuera del if y se ejecuta siempre."
+          ),
+          pregunta(
+            "x = 7\nif x > 5:\n    print(\"A\")\nif x > 3:\n    print(\"B\")\n\n¿Qué se imprime?",
+            ["A y después B", "Sólo A", "Sólo B"],
+            0,
+            "Son dos if separados, no un if-elif: Python evalúa los dos, y las dos condiciones son True."
+          ),
+        ]),
         ejercicios(
           "guia-3-decisiones",
           "Decisiones",
@@ -311,14 +400,26 @@ export const PLAN = {
           [{ id: "ciclos-y-rangos", soloIntro: true }, { id: "ciclo-for" }],
           { bloquesFijos: ["for <nombre> in <expresion>:\n    <cuerpo>"] }
         ),
-        chequeo(
-          "chequeo-range",
-          "Chequeo rápido",
-          "for i in range(2, 10, 3):\n    print(i)\n\n¿Qué números se imprimen?",
-          ["2, 5, 8", "2, 5, 8, 11", "3, 6, 9"],
-          0,
-          "Arranca en 2 y suma de a 3 mientras no llegue a 10: 2, 5 y 8. El 10 nunca se incluye."
-        ),
+        chequeo("chequeo-range", "Chequeo rápido", [
+          pregunta(
+            "for i in range(2, 10, 3):\n    print(i)\n\n¿Qué números se imprimen?",
+            ["2, 5, 8, 11", "3, 6, 9", "2, 5, 8"],
+            2,
+            "Arranca en 2 y suma de a 3 mientras no llegue a 10: 2, 5 y 8. El 10 nunca se incluye."
+          ),
+          pregunta(
+            "¿Qué números genera range(4)?",
+            ["1, 2, 3, 4", "0, 1, 2, 3, 4", "0, 1, 2, 3"],
+            2,
+            "Si no se indica el inicio, range arranca en 0. El final (4) no se incluye."
+          ),
+          pregunta(
+            "for letra in \"sol\":\n    print(letra)\n\n¿Qué se imprime?",
+            ["s, o y l, cada una en un renglón", "sol", "Da un error: un string no se puede recorrer"],
+            0,
+            "Una palabra es iterable: el for la recorre caracter por caracter."
+          ),
+        ]),
         lectura("while", "Ciclo while", [{ id: "ciclo-while" }], {
           // Ciclos infinitos a propósito: se muestran, no se corren.
           bloquesFijos: [
@@ -327,14 +428,26 @@ export const PLAN = {
             "i = 0\nwhile i < 10:\n    print(i) # el valor de i nunca cambia",
           ],
         }),
-        chequeo(
-          "chequeo-while",
-          "Chequeo rápido",
-          "i = 0\nwhile i < 3:\n    print(i)\n\n¿Qué pasa al ejecutarlo?",
-          ["Imprime 0, 1 y 2", "Imprime 0 para siempre", "No imprime nada"],
-          1,
-          "Falta el paso: i nunca cambia, la condición siempre es True y el ciclo no termina."
-        ),
+        chequeo("chequeo-while", "Chequeo rápido", [
+          pregunta(
+            "i = 0\nwhile i < 3:\n    print(i)\n\n¿Qué pasa al ejecutarlo?",
+            ["Imprime 0, 1 y 2", "No imprime nada", "Imprime 0 para siempre"],
+            2,
+            "Falta el paso: i nunca cambia, la condición siempre es True y el ciclo no termina."
+          ),
+          pregunta(
+            "i = 0\nwhile i < 3:\n    i = i + 1\nprint(i)\n\n¿Qué se imprime?",
+            ["2", "0, 1 y 2", "3"],
+            2,
+            "El ciclo sigue mientras i < 3. Cuando i llega a 3, la condición es False y recién ahí se ejecuta el print."
+          ),
+          pregunta(
+            "n = 10\nwhile n > 0:\n    n = n - 4\nprint(n)\n\n¿Qué se imprime?",
+            ["-2", "2", "0"],
+            0,
+            "n pasa por 10, 6 y 2. Como 2 > 0, se resta otra vez y queda -2. Ahí la condición es False y el ciclo termina."
+          ),
+        ]),
         ejercicios(
           "guia-3-ciclos-primeros",
           "Primeros ciclos",
@@ -375,14 +488,26 @@ export const PLAN = {
           { id: "cadenas-de-caracteres", soloIntro: true },
         ]),
         lectura("metodos-cadenas", "Métodos de cadenas", [{ id: "métodos-de-cadenas-de-caracteres" }]),
-        chequeo(
-          "chequeo-cadenas",
-          "Chequeo rápido",
-          's = "Python"\nprint(s[-1] + s[:2])\n\n¿Qué se imprime?',
-          ["nPy", "nPyt", "Pyn"],
-          0,
-          's[-1] es el último caracter ("n") y s[:2] son los dos primeros ("Py").'
-        ),
+        chequeo("chequeo-cadenas", "Chequeo rápido", [
+          pregunta(
+            "s = \"Python\"\nprint(s[-1] + s[:2])\n\n¿Qué se imprime?",
+            ["nPy", "nPyt", "Pyn"],
+            0,
+            "s[-1] es el último caracter (\"n\") y s[:2] son los dos primeros (\"Py\")."
+          ),
+          pregunta(
+            "print(\"Hola mundo\".find(\"z\"))\n\n¿Qué se imprime?",
+            ["0", "-1", "Da un error"],
+            1,
+            "find devuelve -1 cuando no encuentra la subcadena. index, en cambio, da un error."
+          ),
+          pregunta(
+            "s = \"hola\"\ns[0] = \"H\"\n\n¿Qué pasa al ejecutarlo?",
+            ["s pasa a ser \"Hola\"", "s sigue siendo \"hola\", sin error", "Da un error: los strings no se pueden modificar"],
+            2,
+            "Los strings son inmutables. Para cambiar un caracter hay que crear una cadena nueva."
+          ),
+        ]),
         ejercicios(
           "guia-4-cadenas",
           "Cadenas de caracteres",
@@ -391,14 +516,26 @@ export const PLAN = {
           "cadenas-de-caracteres"
         ),
         lectura("tuplas", "Tuplas", [{ id: "tuplas" }]),
-        chequeo(
-          "chequeo-tuplas",
-          "Chequeo rápido",
-          "¿Cuál de estas es una tupla de un solo elemento?",
-          ["(5)", "(5,)", "[5]"],
-          1,
-          "Sin la coma, (5) es el número 5 entre paréntesis. [5] es una lista."
-        ),
+        chequeo("chequeo-tuplas", "Chequeo rápido", [
+          pregunta(
+            "¿Cuál de estas es una tupla de un solo elemento?",
+            ["(5)", "(5,)", "[5]"],
+            1,
+            "Sin la coma, (5) es el número 5 entre paréntesis. [5] es una lista."
+          ),
+          pregunta(
+            "a, b = (1, 2, 3)\n\n¿Qué pasa al ejecutarlo?",
+            ["a vale 1 y b vale 2", "a vale 1 y b vale (2, 3)", "Da un error: hay más valores que variables"],
+            2,
+            "Para desempaquetar, la cantidad de variables tiene que ser igual a la cantidad de elementos de la tupla."
+          ),
+          pregunta(
+            "print(len(((1, 2), (3, 4), 5)))\n\n¿Qué se imprime?",
+            ["5", "2", "3"],
+            2,
+            "La tupla de afuera tiene 3 elementos: (1, 2), (3, 4) y 5. len no cuenta lo que hay dentro de las tuplas anidadas."
+          ),
+        ]),
         lectura("listas", "Listas", [
           { id: "listas", soloIntro: true },
           { id: "longitud-de-una-lista" },
@@ -406,14 +543,26 @@ export const PLAN = {
           { id: "listas-como-mutables" },
           { id: "referencias-de-listas" },
         ]),
-        chequeo(
-          "chequeo-referencias",
-          "Chequeo rápido",
-          "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)\n\n¿Qué se imprime?",
-          ["[1, 2, 3]", "[1, 2, 3, 4]", "Da un error"],
-          1,
-          "b = a no copia la lista: a y b son la misma lista. Para tener una copia hay que usar a.copy()."
-        ),
+        chequeo("chequeo-referencias", "Chequeo rápido", [
+          pregunta(
+            "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)\n\n¿Qué se imprime?",
+            ["[1, 2, 3]", "[1, 2, 3, 4]", "Da un error"],
+            1,
+            "b = a no copia la lista: a y b son la misma lista. Para tener una copia hay que usar a.copy()."
+          ),
+          pregunta(
+            "lista = [1, 2, 3]\nlista.append([4, 5])\nprint(len(lista))\n\n¿Qué se imprime?",
+            ["4", "5", "3"],
+            0,
+            "append agrega un solo elemento al final. Acá ese elemento es la lista [4, 5]."
+          ),
+          pregunta(
+            "lista = [10, 20, 30]\nx = lista.pop()\nprint(x, lista)\n\n¿Qué se imprime?",
+            ["30 [10, 20]", "10 [20, 30]", "30 [10, 20, 30]"],
+            0,
+            "pop() quita el último elemento de la lista y lo devuelve."
+          ),
+        ]),
         lectura("listas-recorrer", "Buscar, recorrer y ordenar listas", [
           { id: "búsqueda-de-elementos-en-una-lista" },
           { id: "iterando-sobre-listas" },
@@ -436,14 +585,26 @@ export const PLAN = {
         lectura("map-filter", "Map y filter", [{ id: "map" }, { id: "filter" }], {
           bloquesFijos: ["map(<funcion>, <secuencia>)", "filter(<funcion>, <secuencia>)"],
         }),
-        chequeo(
-          "chequeo-filter",
-          "Chequeo rápido",
-          'def es_corta(palabra):\n    return len(palabra) <= 3\n\nprint(list(filter(es_corta, ["sol", "luna", "mar"])))\n\n¿Qué se imprime?',
-          ["['sol', 'mar']", "[True, False, True]", "['luna']"],
-          0,
-          "filter se queda con los elementos para los que la función devuelve True. [True, False, True] es lo que daría map."
-        ),
+        chequeo("chequeo-filter", "Chequeo rápido", [
+          pregunta(
+            "def es_corta(palabra):\n    return len(palabra) <= 3\n\nprint(list(filter(es_corta, [\"sol\", \"luna\", \"mar\"])))\n\n¿Qué se imprime?",
+            ["[True, False, True]", "['luna']", "['sol', 'mar']"],
+            2,
+            "filter se queda con los elementos para los que la función devuelve True. [True, False, True] es lo que daría map."
+          ),
+          pregunta(
+            "def doble(x):\n    return x * 2\n\nprint(list(map(doble, [1, 2, 3])))\n\n¿Qué se imprime?",
+            ["[1, 2, 3, 1, 2, 3]", "[2, 4, 6]", "12"],
+            1,
+            "map aplica la función a cada elemento y junta los resultados."
+          ),
+          pregunta(
+            "print(\"-\".join([\"a\", \"b\", \"c\"]))\n\n¿Qué se imprime?",
+            ["-a-b-c-", "abc", "a-b-c"],
+            2,
+            "join pone el separador sólo entre los elementos, no al principio ni al final."
+          ),
+        ]),
         ejercicios(
           "guia-4-operaciones",
           "Más listas",
@@ -479,14 +640,26 @@ export const PLAN = {
             },
           }
         ),
-        chequeo(
-          "chequeo-get",
-          "Chequeo rápido",
-          'notas = {"Ana": 8, "Luis": 6}\nprint(notas.get("Sol", 0))\n\n¿Qué se imprime?',
-          ["0", "Da un KeyError", "None"],
-          0,
-          'get devuelve el valor por omisión (0) cuando la clave no existe. notas["Sol"], en cambio, daría KeyError.'
-        ),
+        chequeo("chequeo-get", "Chequeo rápido", [
+          pregunta(
+            "notas = {\"Ana\": 8, \"Luis\": 6}\nprint(notas.get(\"Sol\", 0))\n\n¿Qué se imprime?",
+            ["0", "Da un KeyError", "None"],
+            0,
+            "get devuelve el valor por omisión (0) cuando la clave no existe. notas[\"Sol\"], en cambio, daría KeyError."
+          ),
+          pregunta(
+            "d = {\"a\": 1}\nd[\"a\"] = 5\nprint(d)\n\n¿Qué se imprime?",
+            ["{'a': 5}", "{'a': 1, 'a': 5}", "{'a': 1}"],
+            0,
+            "Las claves son únicas: asignar a una clave que ya existe reemplaza su valor."
+          ),
+          pregunta(
+            "for k in {\"x\": 1, \"y\": 2}:\n    print(k)\n\n¿Qué se imprime?",
+            ["1 y 2, cada uno en un renglón", "('x', 1) y ('y', 2)", "x e y, cada una en un renglón"],
+            2,
+            "Recorrer un diccionario con for recorre sus claves. Para los valores se usa values(), y para los pares, items()."
+          ),
+        ]),
         lectura("diccionarios-usos", "Usos y operaciones de diccionarios", [
           { id: "usos-de-un-diccionario" },
           { id: "operaciones-de-los-diccionarios" },

@@ -12,6 +12,7 @@ import {
   normalizarUsuario,
   pasoDesbloqueado,
   porcentajeUnidad,
+  preguntasRespondidas,
   registrarEjecucion,
   responderChequeo,
   unidadDesbloqueada,
@@ -520,34 +521,26 @@ async function vistaLectura(unidad, paso, indice) {
   ];
 }
 
-function vistaChequeo(unidad, paso, indice) {
-  const hecho = estaCompleto(progreso, unidad, paso);
+function vistaPregunta(unidad, paso, indice, indicePregunta, alAcertar) {
+  const { pregunta, opciones: textos, correcta, explicacion } = paso.preguntas[indicePregunta];
+  const respondida = preguntasRespondidas(progreso, unidad, paso).includes(indicePregunta);
   const devolucion = crear("div", { class: "devolucion", "aria-live": "polite" });
-  const siguiente = () =>
-    crear("button", { class: "boton boton-principal", type: "button", onclick: () => ir(siguienteDestino(unidad, indice)) }, "Siguiente →");
+  const mostrarCorrecta = () => devolucion.replaceChildren(crear("p", { class: "bien" }, "¡Bien!"), crear("p", {}, explicacion));
 
-  const mostrarCorrecta = () => {
-    devolucion.replaceChildren(
-      crear("p", { class: "bien" }, "¡Bien!"),
-      crear("p", {}, paso.explicacion),
-      crear("div", { class: "accion" }, siguiente())
-    );
-  };
-
-  const opciones = paso.opciones.map((texto, i) =>
+  const opciones = textos.map((texto, i) =>
     crear(
       "button",
       {
-        class: `opcion${hecho && i === paso.correcta ? " correcta" : ""}`,
+        class: `opcion${respondida && i === correcta ? " correcta" : ""}`,
         type: "button",
         onclick: (evento) => {
-          const resultado = responderChequeo(progreso, unidad, paso, i, ahora());
+          const resultado = responderChequeo(progreso, unidad, paso, indicePregunta, i, ahora());
           actualizar(resultado.progreso);
           for (const boton of opciones) boton.classList.remove("correcta", "incorrecta");
           evento.currentTarget.classList.add(resultado.correcta ? "correcta" : "incorrecta");
           if (resultado.correcta) {
             mostrarCorrecta();
-            repintarRiel(unidad, paso);
+            alAcertar();
           } else {
             const lectura = lecturaAnterior(unidad, indice);
             devolucion.replaceChildren(
@@ -562,15 +555,37 @@ function vistaChequeo(unidad, paso, indice) {
       [crear("span", { class: "opcion-letra" }, String.fromCharCode(65 + i)), crear("span", {}, texto)]
     )
   );
-  if (hecho) mostrarCorrecta();
+  if (respondida) mostrarCorrecta();
 
-  const [enunciado, ...codigo] = paso.pregunta.split("\n\n").reverse();
-  return [
+  const [enunciado, ...codigo] = pregunta.split("\n\n").reverse();
+  return crear("section", { class: "pregunta-bloque" }, [
+    crear("p", { class: "pregunta-numero" }, `Pregunta ${indicePregunta + 1} de ${paso.preguntas.length}`),
     codigo.length ? crear("pre", { class: "pregunta-codigo" }, codigo.reverse().join("\n\n")) : null,
     crear("p", { class: "pregunta" }, enunciado),
     crear("div", { class: "opciones" }, opciones),
     devolucion,
-  ];
+  ]);
+}
+
+function vistaChequeo(unidad, paso, indice) {
+  const final = crear("div", { class: "devolucion", "aria-live": "polite" });
+  const mostrarFinal = () => {
+    if (!estaCompleto(progreso, unidad, paso)) return;
+    final.replaceChildren();
+    final.replaceChildren(
+      crear("p", { class: "bien" }, "¡Respondiste bien todas las preguntas!"),
+      crear("div", { class: "accion" }, [
+        crear("button", { class: "boton boton-principal", type: "button", onclick: () => ir(siguienteDestino(unidad, indice)) }, "Siguiente →"),
+      ])
+    );
+  };
+  const alAcertar = () => {
+    mostrarFinal();
+    repintarRiel(unidad, paso);
+  };
+  const preguntas = paso.preguntas.map((_, i) => vistaPregunta(unidad, paso, indice, i, alAcertar));
+  mostrarFinal();
+  return [...preguntas, final];
 }
 
 function vistaEjercicios(unidad, paso, indice) {

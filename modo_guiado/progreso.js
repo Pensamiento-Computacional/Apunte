@@ -11,7 +11,7 @@ export const TIPO_EVENTO = Object.freeze({
 });
 
 export function crearProgresoVacio() {
-  return { completados: {}, eventos: [] };
+  return { completados: {}, preguntasCorrectas: {}, eventos: [] };
 }
 
 export function clavePaso(unidad, paso) {
@@ -78,17 +78,27 @@ export function completarPaso(progreso, unidad, paso, ahora) {
   });
 }
 
-export function responderChequeo(progreso, unidad, paso, indiceOpcion, ahora) {
+// Índices de las preguntas del chequeo que ya se respondieron bien.
+export function preguntasRespondidas(progreso, unidad, paso) {
+  if (estaCompleto(progreso, unidad, paso)) return paso.preguntas.map((_, i) => i);
+  return progreso.preguntasCorrectas?.[clavePaso(unidad, paso)] ?? [];
+}
+
+export function responderChequeo(progreso, unidad, paso, indicePregunta, indiceOpcion, ahora) {
   const clave = clavePaso(unidad, paso);
-  const correcta = indiceOpcion === paso.correcta;
+  const correcta = indiceOpcion === paso.preguntas[indicePregunta].correcta;
   let nuevo = conEvento(progreso, {
     tipo: TIPO_EVENTO.RESPUESTA_CHEQUEO,
     paso: clave,
+    pregunta: indicePregunta,
     opcion: indiceOpcion,
     correcta,
     fecha: ahora,
   });
-  if (correcta) nuevo = completarPaso(nuevo, unidad, paso, ahora);
+  if (!correcta) return { progreso: nuevo, correcta };
+  const respondidas = [...new Set([...preguntasRespondidas(nuevo, unidad, paso), indicePregunta])].sort();
+  nuevo = { ...nuevo, preguntasCorrectas: { ...nuevo.preguntasCorrectas, [clave]: respondidas } };
+  if (respondidas.length === paso.preguntas.length) nuevo = completarPaso(nuevo, unidad, paso, ahora);
   return { progreso: nuevo, correcta };
 }
 

@@ -55,8 +55,13 @@ test("cada paso tiene un tipo conocido y datos válidos", () => {
         }
       }
       if (paso.tipo === TIPO_PASO.CHEQUEO) {
-        assert.ok(paso.correcta >= 0 && paso.correcta < paso.opciones.length, contexto);
-        assert.ok(paso.explicacion, contexto);
+        assert.equal(paso.preguntas.length, 3, contexto);
+        for (const pregunta of paso.preguntas) {
+          assert.equal(pregunta.opciones.length, 3, contexto);
+          assert.equal(new Set(pregunta.opciones).size, 3, contexto);
+          assert.ok(pregunta.correcta >= 0 && pregunta.correcta < pregunta.opciones.length, contexto);
+          assert.ok(pregunta.pregunta && pregunta.explicacion, contexto);
+        }
       }
       if (paso.tipo === TIPO_PASO.EJERCICIOS) assert.ok(paso.consigna && paso.guia && paso.seccion, contexto);
     }
@@ -137,4 +142,9 @@ test("el bloque de materias del modo guiado termina con un print", () => {
   const [original, reemplazo] = Object.entries(paso.bloquesReemplazados)[0];
   assert.ok(original.startsWith("materias = {}"));
   assert.equal(reemplazo, `${original}\n\nprint(materias)`);
+});
+
+test("la respuesta correcta de los chequeos no está siempre en la misma posición", () => {
+  const posiciones = PLAN.unidades.flatMap((u) => u.pasos.flatMap((p) => (p.preguntas ?? []).map((q) => q.correcta)));
+  assert.deepEqual([...new Set(posiciones)].sort(), [0, 1, 2]);
 });

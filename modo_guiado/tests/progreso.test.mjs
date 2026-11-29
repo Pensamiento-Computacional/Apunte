@@ -10,6 +10,7 @@ import {
   lecturaAnterior,
   normalizarUsuario,
   pasoDesbloqueado,
+  preguntasRespondidas,
   registrarEjecucion,
   porcentajeUnidad,
   responderChequeo,
@@ -23,8 +24,10 @@ const lectura = { id: "lectura", tipo: TIPO_PASO.LECTURA, secciones: [] };
 const chequeo = {
   id: "chequeo",
   tipo: TIPO_PASO.CHEQUEO,
-  opciones: ["a", "b", "c"],
-  correcta: 1,
+  preguntas: [
+    { opciones: ["a", "b", "c"], correcta: 1 },
+    { opciones: ["a", "b", "c"], correcta: 2 },
+  ],
 };
 const ejercicios = { id: "ejercicios", tipo: TIPO_PASO.EJERCICIOS };
 const bonus = { id: "bonus", tipo: TIPO_PASO.LECTURA, secciones: [], opcional: true };
@@ -35,7 +38,8 @@ const plan = { unidades: [unidad, otraUnidad] };
 
 function terminarUnidad(progreso) {
   let p = completarPaso(progreso, unidad, lectura, FECHA);
-  p = responderChequeo(p, unidad, chequeo, 1, FECHA).progreso;
+  p = responderChequeo(p, unidad, chequeo, 0, 1, FECHA).progreso;
+  p = responderChequeo(p, unidad, chequeo, 1, 2, FECHA).progreso;
   return completarPaso(p, unidad, ejercicios, FECHA);
 }
 
@@ -75,19 +79,36 @@ test("completarPaso no modifica el progreso original", () => {
 });
 
 test("una respuesta incorrecta queda registrada pero no completa el chequeo", () => {
-  const { progreso, correcta } = responderChequeo(crearProgresoVacio(), unidad, chequeo, 0, FECHA);
+  const { progreso, correcta } = responderChequeo(crearProgresoVacio(), unidad, chequeo, 0, 0, FECHA);
   assert.equal(correcta, false);
   assert.equal(estaCompleto(progreso, unidad, chequeo), false);
+  assert.deepEqual(preguntasRespondidas(progreso, unidad, chequeo), []);
   assert.deepEqual(progreso.eventos, [
-    { tipo: TIPO_EVENTO.RESPUESTA_CHEQUEO, paso: "u1/chequeo", opcion: 0, correcta: false, fecha: FECHA },
+    { tipo: TIPO_EVENTO.RESPUESTA_CHEQUEO, paso: "u1/chequeo", pregunta: 0, opcion: 0, correcta: false, fecha: FECHA },
   ]);
 });
 
-test("una respuesta correcta completa el chequeo", () => {
-  const { progreso, correcta } = responderChequeo(crearProgresoVacio(), unidad, chequeo, 1, FECHA);
+test("una respuesta correcta no completa el chequeo si faltan preguntas", () => {
+  const { progreso, correcta } = responderChequeo(crearProgresoVacio(), unidad, chequeo, 1, 2, FECHA);
   assert.equal(correcta, true);
-  assert.equal(estaCompleto(progreso, unidad, chequeo), true);
-  assert.equal(progreso.eventos.at(-1).tipo, TIPO_EVENTO.PASO_COMPLETADO);
+  assert.equal(estaCompleto(progreso, unidad, chequeo), false);
+  assert.deepEqual(preguntasRespondidas(progreso, unidad, chequeo), [1]);
+});
+
+test("el chequeo se completa al responder bien todas las preguntas, en cualquier orden", () => {
+  let p = responderChequeo(crearProgresoVacio(), unidad, chequeo, 1, 2, FECHA).progreso;
+  p = responderChequeo(p, unidad, chequeo, 0, 2, FECHA).progreso;
+  p = responderChequeo(p, unidad, chequeo, 1, 2, FECHA).progreso;
+  assert.equal(estaCompleto(p, unidad, chequeo), false);
+  p = responderChequeo(p, unidad, chequeo, 0, 1, FECHA).progreso;
+  assert.equal(estaCompleto(p, unidad, chequeo), true);
+  assert.deepEqual(preguntasRespondidas(p, unidad, chequeo), [0, 1]);
+  assert.equal(p.eventos.at(-1).tipo, TIPO_EVENTO.PASO_COMPLETADO);
+});
+
+test("un chequeo completado antes de tener varias preguntas cuenta todas como respondidas", () => {
+  const p = { completados: { "u1/chequeo": true }, eventos: [] };
+  assert.deepEqual(preguntasRespondidas(p, unidad, chequeo), [0, 1]);
 });
 
 test("los pasos opcionales no cuentan para el porcentaje ni bloquean", () => {
