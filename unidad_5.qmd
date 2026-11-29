@@ -184,7 +184,7 @@ archivo.close()
 
 ### ¿Cómo conviene escribir?
 
-Lo que escribimos con `write()` o `writelines()` no va directo al disco: Python lo junta en memoria (en un *buffer*) y lo guarda de a bloques. Lo último que escribimos recién queda guardado cuando cerramos el archivo. Sumado a que `'w'` vacía el archivo apenas lo abrimos, esto significa que, mientras el archivo está abierto, cualquiera que lo mire puede verlo vacío o incompleto. Y si el programa se corta en el medio (por un error, o porque se apagó la computadora), el archivo puede quedar a medias.
+Lo que escribimos con `write()` o `writelines()` no va directo al disco: Python lo junta en memoria (en un *buffer*) y lo guarda de a bloques. Lo último que escribimos recién queda guardado cuando cerramos el archivo. Esto significa que, mientras el archivo está abierto, cualquiera que lo mire podría verlo desactualizado, vacío o incompleto. Y si el programa se corta en el medio (por un error, o porque se apagó la computadora), el archivo puede quedar a medias.
 
 Por eso, la forma recomendada es **preparar primero el contenido**, en una lista de strings o en un único string, y recién después abrir el archivo, escribir todo con `writelines()` o `write()` y cerrarlo:
 
@@ -200,9 +200,9 @@ archivo.close()
 
 Así, si algo falla mientras armamos el contenido, el archivo todavía no se tocó. Además, el código queda más ordenado: una parte calcula y otra guarda.
 
-Lo que nunca conviene es abrir y cerrar el archivo una vez por cada línea que escribimos. Cada apertura le pide trabajo al sistema operativo y, con `'w'`, ¡cada apertura borra lo que escribimos antes!
+Lo que no conviene generalmente es abrir y cerrar el archivo una vez por cada línea que escribimos. Cada apertura le pide trabajo al sistema operativo y, si estamos usando método de apertura `'w'`, incluso podríamos vaciar el archivo cada vez que lo volvemos a abrir.
 
-**¿Y si lo que vamos a escribir es enorme?** Vale el mismo criterio que al leer. Si el resultado tiene millones de líneas, juntarlo todo en una lista ocupa justo la memoria que queríamos cuidar. En ese caso abrimos el archivo de destino una sola vez y escribimos cada línea apenas la tenemos. Escribir de a una línea con el archivo abierto no es lento: gracias al buffer, Python igual guarda en el disco de a bloques.
+**¿Y si lo que vamos a escribir es enorme?** En la materia, pocas veces vamos a encontrarnos con estos casos, pero eso no significa que no existan. En esa situación, usamos el mismo criterio que al leer archivos muy grandes y/o pesados. Si el resultado tiene millones de líneas, juntarlo todo en una lista ocupa justo la memoria que queríamos cuidar. En ese caso abrimos el archivo de destino una sola vez y escribimos cada línea apenas la tenemos. Escribir de a una línea con el archivo abierto no es lento: gracias al buffer, Python igual guarda en el disco de a bloques.
 
 Por ejemplo, para copiar a otro archivo sólo las líneas que contienen la palabra "error" de un registro muy grande:
 
