@@ -118,7 +118,7 @@ saludo = "Hola"
 print(saludo[-3:-1])
 ```
 
-Al usar índices negativos, es importante no salirse del rango de los índices permitidos.
+Al acceder a un único elemento, es importante no salirse del rango de los índices permitidos: `saludo[-5]` produce un error, porque `"Hola"` tiene sólo 4 caracteres. Los *slices*, en cambio, no producen error si nos salimos del rango: toman los elementos que existan. Por ejemplo, `saludo[-10:2]` devuelve `"Ho"`.
 :::
 
 #### Recorriendo Cadenas de Caracteres
@@ -192,7 +192,7 @@ Te recomendamos que te animes a probar estas funciones, para ver qué hacen y te
 | `index(subcadena)` | Devuelve el índice de la primera aparición de la subcadena en la cadena, o produce un error si no se encuentra | `"Hola mundo".index("mundo")` devuelve `5` |
 
 ## Tuplas
-Las tuplas son una secuencia de elementos inmutable. Esto significa que no se pueden modificar una vez creadas. En Python, el tipo de dato asociado a las tuplas se llama `tuple` y se definen con paréntesis `()`:
+Las tuplas son una secuencia de elementos inmutable. Esto significa que no se pueden modificar una vez creadas. En Python, el tipo de dato asociado a las tuplas se llama `tuple` y se definen con paréntesis `()` y comas entre los valores:
 
 ```python
 tupla = (1, 2, 3)
@@ -288,17 +288,27 @@ print(c)
 
 :::{.callout-warning}
 ### ¡Cuidado!
-Si estamos desempaquetando una tupla de largo $k$, pero lo hacemos en una cantidad de variables menor a $k$, se producirá un error.
+Si estamos desempaquetando una tupla de largo $k$, pero lo hacemos en una cantidad de variables distinta de $k$ (menos o más), se producirá un error.
+
+Con menos variables:
 
 ```python
 d = (1, 2, 3)
 a, b = d
 ```
 
-Obtendremos:
 ```error
 ValueError: too many values to unpack
-o
+```
+
+Con más variables:
+
+```python
+d = (1, 2, 3)
+a, b, c, e = d
+```
+
+```error
 ValueError: not enough values to unpack
 ```
 :::
@@ -425,6 +435,10 @@ print(lista)
 Al igual que antes, el método `pop()` devuelve el elemento que se eliminó de la lista. Si la lista está vacía, se produce un error.
 
 ### Referencias de Listas
+Cuando hacemos `b = a` con una lista, se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino otro nombre para la misma lista. Veamos qué pasa en dos casos.
+
+**Ejemplo 1: modificamos `a`.** Mientras `a` no sea asignada nuevamente, si `a` tiene modificaciones (como un `pop()`), `b` también las refleja:
+
 ```{python}
 a = [1,2,3,4]
 b = a
@@ -433,7 +447,15 @@ a.pop()
 print(b)
 ```
 
-Se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino que es `a` misma. Por lo tanto, si modificamos `a`, también modificamos `b`.
+**Ejemplo 2: le asignamos otro valor a `a`.** Si `a` es asignada nuevamente, se pisa su valor y `b` no se actualiza: sigue teniendo la lista anterior.
+
+```{python}
+a = [1,2,3,4]
+b = a
+a = [9]
+
+print(b)
+```
 
 Una forma de crear una copia de una lista es usando el método `copy()`:
 
@@ -506,7 +528,24 @@ lista.sort(reverse=True)
 print(lista)
 ```
 
-Existe un método `reverse` (no disponible en todos los ambientes de codeo) que invierte la lista sin ordenarla. Una forma de reemplazarlo es usando *slices*, como ya vimos: `lista[::-1]`.
+Una forma de invertir una lista sin ordenarla es usando *slices*, como ya vimos: `lista[::-1]`, o el método `reverse`.
+
+Con *slices* obtenemos una lista nueva invertida, y la original no cambia:
+
+```{python}
+lista = [3, 1, 2]
+invertida = lista[::-1]
+print(invertida)
+print(lista)
+```
+
+El método `reverse` invierte la lista original y no devuelve nada:
+
+```{python}
+lista = [3, 1, 2]
+lista.reverse()
+print(lista)
+```
 
 :::{.callout-warning collapse="true"}
 ### ¡Cuidado con los Ordenamientos!
@@ -650,7 +689,7 @@ La sintaxis del método join es:
 <separador>.join(<lista>)
 ```
 
-El separador es el caracter que se va a usar para unir los elementos de la lista. En el ejemplo, el separador es un espacio `" "`, pero puede ser cualquier caracter. La lista contiene a las subcadenas que se van a unir.
+El separador es la cadena que se va a usar para unir los elementos de la lista. En el ejemplo, el separador es un espacio `" "`, pero puede ser cualquier cadena, incluso de varios caracteres, como `", "`. La lista contiene a las subcadenas que se van a unir.
 
 ## Operaciones de las Secuencias
 Tanto las cadenas, como las tuplas y las listas son secuencias, y por lo tanto comparten una serie de operaciones que podemos realizar sobre ellas.
@@ -738,7 +777,7 @@ Luego, usar esa función como *key* para ordenar la siguiente lista: `["Año", "
 \
 
 ### Map
-La función `map` aplica una función a cada uno de los elementos de una secuencia, y devuelve una nueva secuencia con los resultados.
+La función `map` aplica una función a cada uno de los elementos de una secuencia, y devuelve un elemento *iterable* con los resultados.
 
 ```{python}
 def obtener_cuadrado(x):
@@ -755,19 +794,14 @@ La sintaxis es:
 map(<funcion>, <secuencia>)
 ```
 
-La función `map` devuelve un objeto de tipo `map`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `map` es iterable, por lo que podríamos recorrerlo con un ciclo `for`:
-
-```{python}
-for n in lista_cuadrados:
-  print(n)
-```
+La función `map` devuelve un objeto de tipo `map`, por lo que en general lo vamos a convertir a una lista usando `list()`. Si bien el objeto `map` es iterable, como no ofrece exactamente las mismas facilidades que una lista, en la materia vamos a castear la salida de `map` a una lista, para simplificar.
 
 :::{.callout-tip}
 Las funciones a pasar como parámetro a `map` devuelven *valores transformados* del elemento original. Lo que hace `map` es aplicar la función a cada uno de los elementos de la secuencia original.
 :::
 
 ### Filter
-La función `filter` aplica una función a cada uno de los elementos de una secuencia, y devuelve una nueva secuencia con los elementos para los cuales la función devuelve `True`.
+La función `filter` aplica una función a cada uno de los elementos de una secuencia, y devuelve un elemento *iterable* con los elementos para los cuales la función devuelve `True`.
 
 ```{python}
 def es_par(x):
@@ -784,12 +818,7 @@ La sintaxis es:
 filter(<funcion>, <secuencia>)
 ```
 
-La función `filter` devuelve un objeto de tipo `filter`, por lo que en general lo vamos a convertir a una lista usando `list()`. Sin embargo, el tipo `filter` es iterable, por lo que podríamos recorrerlo con un ciclo `for`:
-
-```{python}
-for n in lista_pares:
-  print(n)
-```
+La función `filter` devuelve un objeto de tipo `filter`, por lo que en general lo vamos a convertir a una lista usando `list()`. Si bien el objeto `filter` es iterable, como no ofrece exactamente las mismas facilidades que una lista, en la materia vamos a castear la salida de `filter` a una lista, para simplificar.
 
 :::{.callout-tip}
 Las funciones a pasar como parámetro a `filter` devuelven *valores booleanos* del elemento original. Lo que hace `filter` es filtrar la secuencia original y quedarse sólo con los valores para los cuales la función devuelve `True`.
@@ -811,18 +840,18 @@ print(lista_positivos)
 ```
 
 > **Ejemplo**
-Escribir una función que reciba una lista de nombres y devuelva una lista con los mismos nombres pero con la primer letra en mayúscula.
+Escribir una función que reciba una lista de nombres y devuelva una lista con los mismos nombres pero en mayúscula.
 
 ```{python}
-def capitalizar_nombre(nombre):
-  return nombre.capitalize()
+def pasar_a_mayuscula(nombre):
+  return nombre.upper()
 
-def capitalizar_lista(lista):
-  return list(map(capitalizar_nombre, lista))
+def pasar_lista_a_mayuscula(lista):
+  return list(map(pasar_a_mayuscula, lista))
 
 lista = ["pilar", "barbie", "violeta"]
-lista_capitalizada = capitalizar_lista(lista)
-print(lista_capitalizada)
+lista_mayuscula = pasar_lista_a_mayuscula(lista)
+print(lista_mayuscula)
 ```
 
 :::{.callout-note}
@@ -837,7 +866,7 @@ Tanto `map` como `filter` son aplicables a cualquiera de las secuencias vistas (
 :::{.callout-important}
 ### Ejercicio Desafío
 Se está procesando una base de datos para entrenar un modelo de Machine Learning. La base de datos contiene información de personas, y cada persona está representada por una tupla de 2 elementos: nombre, edad.\
-Escribir una función que reciba una lista de estas tuplas. La función debe devolver la lista ordenada por edad; y filtrada de forma que sólo queden los nombres de las personas mayores de edad (>18). Además, los nombres deben estar en mayúscula.\
+Escribir una función que reciba una lista de estas tuplas. La función debe devolver la lista ordenada por edad; y filtrada de forma que sólo queden los nombres de las personas mayores de edad (18 años o más). Además, los nombres deben estar en mayúscula.\
 Ejemplo:\
 Si se tiene `[("sol", 40), ("priscila", 15), ("agostina", 30)]`\
 una vez ejecutada, la función debe devolver:
@@ -851,13 +880,19 @@ Un diccionario es una colección de pares clave-valor. Es una estructura de dato
 
 Las claves deben ser únicas, es decir, no puede haber dos claves iguales en un mismo diccionario. Los valores pueden repetirse. Si se asigna un valor a una clave ya existente, se reemplaza el valor anterior.
 
-Podemos acceder a un valor a través de su clave porque las claves son únicas, pero no a la inversa. Es decir, no podemos acceder a una clave a través de su valor, porque los valores pueden repetirse y podría haber varias claves asociadas al mismo valor.
+Podemos acceder a un valor a través de su clave porque las claves son únicas, pero no a la inversa. En general, no es correcto acceder a una clave a través de su valor, porque no hay forma directa ni eficiente de hacerlo. Además, los valores pueden repetirse y podría haber varias claves asociadas al mismo valor.
 
-Además, los diccionarios no tienen un orden interno particular. Se consideran entonces iguales dos diccionarios si tienen las mismas claves asociadas a los mismos valores, independientemente del orden en que se hayan agregado.
+Además, los diccionarios no tienen un orden interno particular dado por los datos, sino por el orden de inserción, por lo que no podemos asegurar que estén "ordenados" respecto de algo particular. Se consideran entonces iguales dos diccionarios si tienen las mismas claves asociadas a los mismos valores, independientemente del orden en que se hayan agregado.
 
 Al igual que las listas, los diccionarios son mutables. Esto significa que podemos modificar sus elementos una vez creados.
 
-- Cualquier valor de tipo inmutable puede ser `clave` de un diccionario: cadenas, enteros tuplas.
+- De los tipos que vemos en la materia, pueden ser `clave` de un diccionario:
+  - las cadenas (`str`);
+  - los enteros (`int`);
+  - los números decimales (`float`);
+  - los booleanos (`bool`);
+  - las tuplas, siempre que todos sus elementos también puedan ser clave. Por ejemplo, `(1, "a")` puede ser clave, pero `(1, [2, 3])` no, porque contiene una lista.
+- Las listas y los diccionarios no pueden ser clave, porque son mutables.
 - No hay restricciones para los `valores`, pueden ser de cualquier tipo: cadenas, enteros, tuplas, listas, otros diccionarios, etc.
 
 ### Diccionarios en Python
@@ -954,7 +989,7 @@ for dia in materias:
     print(f"El {dia} tengo que cursar las materias {materias[dia]}")
 ```
 
-También podemos obtener las claves del diccionario como una lista usando el método `keys()`:
+También podemos obtener las claves del diccionario usando el método `keys()`. Este método devuelve un elemento *iterable*: a fines prácticos, lo podemos recorrer con un `for` como lo haríamos con cualquier lista, aunque no podemos acceder a sus elementos por índice. Lo mismo pasa con `values()` e `items()`, que vemos a continuación.
 
 ```{python}
 for dia in materias.keys():
@@ -972,7 +1007,7 @@ for codigos in materias.values():
 Nótese que en este último ejemplo, no podemos obtener la clave a partir de los valores. Por eso no imprimimos los `días`.
 
 #### Por Clave-Valor
-Para iterar sobre los pares clave-valor de un diccionario, podemos usar el método `items()`, que nos devuelve un conjunto de tuplas donde el primer elemento de cada una es una clave y el segundo, su valor asociado `(clave,valor)`:
+Para iterar sobre los pares clave-valor de un diccionario, podemos usar el método `items()`, que nos devuelve un iterable de tuplas donde el primer elemento de cada una es una clave y el segundo, su valor asociado `(clave,valor)`:
 
 ```{python}
 for tupla in materias.items():
@@ -989,7 +1024,7 @@ for dia, codigos in materias.items():
 ```
 
 :::{.callout-note}
-Como los diccionarios no son secuencias, no tienen orden interno específico, por lo que no podemos obtener porciones de un diccionario usando *slices* o `[:]` como hacíamos con otras estructuras de datos.
+Como los diccionarios no son secuencias, no podemos acceder a sus elementos por posición, por lo que no podemos obtener porciones de un diccionario usando *slices* o `[:]` como hacíamos con otras estructuras de datos.
 :::
 
 :::{.callout-tip}
@@ -1007,8 +1042,8 @@ También se puede usar un diccionario para tener una agenda de contactos, donde 
 :::{.callout-note collapse="true"}
 ### Hashmaps: Dato interesante
 Los diccionarios de Python son implementados usando una estructura de datos llamada *hashmap*.\
-Para cada clave, se le calcula un valor numérico llamado *hash*, que es el que se usa para acceder al valor asociado a esa clave.\
-Cuando se recibe una clave, se le calcula su *hash* y se busca en el diccionario el valor asociado a ese *hash*.\
+Para cada clave, se le calcula un valor numérico llamado *hash*, que indica en qué lugar del diccionario se guarda su valor.\
+Cuando se recibe una clave, se le calcula su *hash* para saber dónde buscar, sin tener que recorrer todo el diccionario.\
 :::
 
 ### Operaciones de los Diccionarios
@@ -1019,12 +1054,12 @@ Cuando se recibe una clave, se le calcula su *hash* y se busca en el diccionario
 | `del d[k]` | Elimina la clave `k` y su valor asociado del diccionario `d` |
 | `k in d` | Devuelve `True` si la clave `k` se encuentra en el diccionario `d`, `False` en caso contrario |
 | `len(d)` | Devuelve la cantidad de pares clave-valor del diccionario `d` |
-| `d.keys()` | Devuelve una lista con las claves del diccionario `d` |
-| `d.values()` | Devuelve una lista con los valores del diccionario `d` |
-| `d.items()` | Devuelve una lista de tuplas con los pares clave-valor del diccionario `d` |
+| `d.keys()` | Devuelve un iterable con las claves del diccionario `d` |
+| `d.values()` | Devuelve un iterable con los valores del diccionario `d` |
+| `d.items()` | Devuelve un iterable de tuplas con los pares clave-valor del diccionario `d` |
 | `d.copy()` | Devuelve una copia del diccionario `d` |
 | `d.pop(k)` | Elimina la clave `k` y su valor asociado del diccionario `d`, y devuelve el valor asociado |
-| `d.get(k, v)` | Devuelve el valor asociado a la clave `k` si la clave existe, o el valor `v` en caso contrario |
+| `d.get(k, v)` | Devuelve el valor asociado a la clave `k` si la clave existe, o el valor `v` en caso contrario. Si no se lo aclara, `v` por defecto es `None` |
 
 :::{.callout-note}
 Existen más métodos de diccionarios, pero estos son los más utilizados y los que vamos a ver en la materia. Recomendamos que pruebes cada uno de ellos con los diccionarios que vimos en este capítulo.
@@ -1048,7 +1083,6 @@ Tenemos algunas operaciones que nos permiten ordenar un diccionario:
 
 | Operación | Descripción |
 |---|---|
-| `dict()` | Crea un diccionario vacío |
 | `sorted(d)` | Devuelve una lista ordenada con las claves del diccionario `d` |
 | `dict(sorted(d.items()))` | Devuelve un diccionario ordenado con las claves del diccionario `d` |
 
