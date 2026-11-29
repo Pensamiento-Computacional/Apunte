@@ -411,6 +411,8 @@ deff incrementar(n):
 SyntaxError: invalid syntax
 ```
 
+(Error de sintaxis: sintaxis inválida)
+
 
 Cuando un programa se está ejecutando y ocurre un error se crea una excepción, normalmente el programa detiene su ejecución y se imprime un mensaje. Este tipo de errores se los llama **errores de ejecución**, vamos a ver como manejarlos.
 
@@ -434,6 +436,8 @@ File ...
 ZeroDivisionError: division by zero
 ```
 
+(Error de división por cero: división por cero)
+
 **Ejemplo: Acceso a un elemento que no existe**
 
 ``` python
@@ -450,6 +454,8 @@ File /...
 IndexError: list index out of range
 ```
 
+(Error de índice: índice de lista fuera de rango)
+
 **Ejemplo: Abrir un archivo que no existe**
 ``` python
 archivo = open("archivo_falso.txt","r")
@@ -461,6 +467,8 @@ File ...
 ----> 1 archivo = open("archivo_falso.txt","r")
 FileNotFoundError: [Errno 2] No such file or directory: 'archivo_falso.txt'
 ```
+
+(Error de archivo no encontrado: no existe el archivo o directorio 'archivo_falso.txt')
 
 En cada caso el mensaje de error tiene dos partes, la primera indica el tipo de error: 
 
