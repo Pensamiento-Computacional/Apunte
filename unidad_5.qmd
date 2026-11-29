@@ -235,16 +235,28 @@ archivo.close()
 ```
 
 :::{.callout-warning}
-Como dijimos más arriba, cuando abrimos un archivo, queremos dejarlo abierto siempre la **menor cantidad de tiempo posible**. Si abrimos un archivo y no lo cerramos, estamos ocupando recursos del sistema que podrían ser utilizados por otros programas. Por lo que tenemos que pensar muy bien la forma de armar nuestro código para que los archivos se abran y cierren sólo cuando los necesitamos usar.
+Como dijimos más arriba, un archivo debería estar abierto la **menor cantidad de tiempo posible**: lo abrimos justo cuando lo vamos a usar y lo cerramos apenas terminamos. Tenemos que pensar la forma de armar nuestro código para que los cálculos que no necesitan el archivo se hagan antes de abrirlo o después de cerrarlo.
 :::
 
-Una forma de asegurarse de que un archivo se cierre es utilizar la sentencia `with`. Esta sentencia se encarga de cerrar el archivo automáticamente al finalizar el bloque de código que se le pasa.
+Pero hay un problema: si entre el `open()` y el `close()` ocurre un error, el programa se corta antes de llegar al `close()` y el archivo queda abierto. Para evitarlo, la forma recomendada de abrir archivos es con la sentencia `with`, que cierra el archivo automáticamente al terminar el bloque, **incluso si ocurre un error** adentro.
 
 ``` python
 with open(ruta_archivo) as archivo:
   líneas = archivo.readlines()
 
-# Acá el archivo ya se cerró sólo
+# Acá el archivo ya se cerró solo
+```
+
+También funciona para leer línea por línea: todo lo que usa el archivo va dentro del bloque.
+
+``` python
+with open(ruta_archivo) as archivo:
+  línea = archivo.readline()
+  while línea != '':
+    # hacer algo con la línea
+    línea = archivo.readline()
+
+# Acá el archivo ya se cerró solo
 ```
 
 
