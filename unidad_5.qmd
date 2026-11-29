@@ -96,23 +96,19 @@ La diferencia principal y que condiciona el resto de los cambios es que en lugar
 
 ::: {.callout-tip}
 ### ¿Cómo elijo entre read, readline y readlines?
-Decidir usar read, readline o readlines dependerá de nuestro archivo, su tamaño y la información que contenga. Para elegir, hay que cuidar dos recursos de la computadora: la **memoria** que ocupa lo que leemos y el **tiempo que el archivo queda abierto**.
+Decidir usar read, readline o readlines dependerá de nuestro archivo, su tamaño y la información que contenga. Para elegir, miramos dos cosas: cuánta **memoria** ocupa lo que leemos y cuánto **tiempo queda abierto** el archivo.
 
 **Archivos muy pesados** (millones de líneas, o líneas muy largas): leerlos enteros con `read()` o `readlines()` guarda todo su contenido en memoria al mismo tiempo, lo que puede ocupar muchos recursos o incluso hacer fallar al programa. En ese caso conviene `readline()`, que lee de a una línea: procesamos esa línea y pasamos a la siguiente, sin tener nunca el archivo completo en memoria.
 
-**Archivos livianos**: como su contenido ocupa poca memoria, conviene abrirlos, leerlos enteros con `readlines()` (o `read()`) y cerrarlos enseguida. Así el archivo queda abierto el menor tiempo posible, y después trabajamos tranquilos con la lista que ya está en memoria.
+**Archivos livianos**: como su contenido ocupa poca memoria, conviene abrirlos, leerlos enteros y cerrarlos enseguida. Usamos `readlines()` si nos interesa trabajar renglón por renglón, o `read()` si queremos tratar todo el texto como un único string. Después trabajamos tranquilos con lo que ya está en memoria.
 
-**Al escribir** pasa algo parecido: abrir y cerrar un archivo también consume recursos del sistema, así que no tiene sentido abrirlo y cerrarlo una vez por cada línea que queremos escribir. Es mejor ir guardando las líneas en una lista y, al final, abrir el archivo una sola vez, escribir todo junto con `writelines()` (lo vemos en la próxima sección) y cerrarlo:
+**¿Por qué nos importa el tiempo que queda abierto?** Porque un archivo no es sólo de nuestro programa: otros programas pueden querer usarlo al mismo tiempo. Mientras lo tenemos abierto:
 
-``` python
-lineas = []
-for nombre in ["Ana", "Juan", "Sol"]:
-    lineas.append(f"Hola {nombre}!\n")
+- algunos sistemas y programas (por ejemplo, Excel en Windows) no dejan que otro programa lo abra;
+- si otro programa lo lee mientras lo estamos escribiendo, puede encontrarlo a medio escribir;
+- si dos programas escriben en él a la vez, los datos se pueden mezclar o perder.
 
-archivo = open("saludos.txt", "w")
-archivo.writelines(lineas)
-archivo.close()
-```
+Leer un archivo enorme línea por línea obliga a dejarlo abierto más tiempo. Es el precio que pagamos para no llenar la memoria, y por eso lo elegimos sólo cuando el archivo es realmente grande.
 :::
 
 ### Escribiendo en un archivo
@@ -186,9 +182,51 @@ archivo.write("línea número 5 \n") # agrega una nueva línea al final del arch
 archivo.close()
 ```
 
+### ¿Cómo conviene escribir?
+
+Lo que escribimos con `write()` o `writelines()` no va directo al disco: Python lo junta en memoria (en un *buffer*) y lo guarda de a bloques. Lo último que escribimos recién queda guardado cuando cerramos el archivo. Sumado a que `'w'` vacía el archivo apenas lo abrimos, esto significa que, mientras el archivo está abierto, cualquiera que lo mire puede verlo vacío o incompleto. Y si el programa se corta en el medio (por un error, o porque se apagó la computadora), el archivo puede quedar a medias.
+
+Por eso, la forma recomendada es **preparar primero el contenido**, en una lista de strings o en un único string, y recién después abrir el archivo, escribir todo con `writelines()` o `write()` y cerrarlo:
+
+``` python
+líneas = []
+for nombre in ["Ana", "Juan", "Sol"]:
+  líneas.append(f"Hola {nombre}!\n")
+
+archivo = open("saludos.txt", "w")
+archivo.writelines(líneas)
+archivo.close()
+```
+
+Así, si algo falla mientras armamos el contenido, el archivo todavía no se tocó. Además, el código queda más ordenado: una parte calcula y otra guarda.
+
+Lo que nunca conviene es abrir y cerrar el archivo una vez por cada línea que escribimos. Cada apertura le pide trabajo al sistema operativo y, con `'w'`, ¡cada apertura borra lo que escribimos antes!
+
+**¿Y si lo que vamos a escribir es enorme?** Vale el mismo criterio que al leer. Si el resultado tiene millones de líneas, juntarlo todo en una lista ocupa justo la memoria que queríamos cuidar. En ese caso abrimos el archivo de destino una sola vez y escribimos cada línea apenas la tenemos. Escribir de a una línea con el archivo abierto no es lento: gracias al buffer, Python igual guarda en el disco de a bloques.
+
+Por ejemplo, para copiar a otro archivo sólo las líneas que contienen la palabra "error" de un registro muy grande:
+
+``` python
+origen = open("registro.txt")
+destino = open("errores.txt", "w")
+
+línea = origen.readline()
+while línea != '':
+  if "error" in línea:
+    destino.write(línea)
+  línea = origen.readline()
+
+origen.close()
+destino.close()
+```
+
+Ninguno de los dos archivos se carga entero en memoria: en cada vuelta del ciclo tenemos una sola línea.
+
 ### Close
-Al terminar de trabajar con un archivo, es importante cerrarlo, por diversos motivos: en
-algunos sistemas los archivos sólo pueden ser abiertos de a un programa por la vez; en otros, lo que se haya escrito no se guardará realmente hasta no cerrar el archivo.
+Al terminar de trabajar con un archivo, hay que cerrarlo. Cerrarlo asegura que:
+
+- lo que escribimos quede guardado en el disco: hasta que lo cerramos, una parte puede seguir en el buffer;
+- otros programas puedan usarlo sin encontrarlo bloqueado o a medio escribir.
 
 ``` python
 archivo = open(ruta_archivo)
