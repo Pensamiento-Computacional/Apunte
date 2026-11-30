@@ -273,13 +273,12 @@ df_pelis
 
 ## 2. Matplotlib
 
-1. Usando una lista `x` con los números del 1 al 100, calcular la lista de valores `y` de cada una de las siguientes funciones y graficarlas. Hacerlo primero en distintos gráficos y luego las 4 en el mismo. Pista: para el logaritmo, usar `math.log10`.
+1. Usando una lista `x` con los números del 1 al 100, calcular la lista de valores `y` de cada una de las siguientes funciones y graficarlas. Hacerlo primero en distintos gráficos y luego las 3 en el mismo.
 
     > a. y = x^2
     > b. y = 3x + 2
     > c. y = 1/(x+1)
-    > d. y = log10(x)
-    > e. ¿Hay alguna función que no se esté viendo correctamente en el gráfico? Tratar de entender por qué y graficarla en otro gráfico. Pista: mirar los valores que toma la función en el eje `y`.
+    > d. ¿Hay alguna función que no se esté viendo correctamente en el gráfico? Tratar de entender por qué y graficarla en otro gráfico. Pista: mirar los valores que toma la función en el eje `y`.
 
 2. Siendo `x` una lista de 1000 valores de 0 a 2 * pi separados de forma uniforme (podés construirla con un ciclo y `math.pi`), y usando las funciones `math.sin` y `math.cos`:
 
