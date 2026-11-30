@@ -156,7 +156,7 @@ Es un fragmento de programa que permite efectuar una operación determinada. `ab
 Una función puede recibir cero o más *parámetros* o *argumentos*, que son valores que se le pasan a la función entre paréntesis y separados por comas, para que los use.\
 
 ```{python}
-abs(-5)
+print(abs(-5))
 ```
 
 ```{python}
@@ -164,7 +164,7 @@ print("¡Hola!")
 ```
 
 ```{python}
-max(5, 7)
+print(max(5, 7))
 ```
 
 La función recibe los parámetros, efectúa una operación y devuelve un *resultado*.
@@ -504,11 +504,11 @@ Para transformar datos numéricos, emplearemos los siguientes operadores:
 Como pasa en matemática, para alterar cualquier precedencia (prioridad de operadores) se pueden usar paréntesis.
 
 ```{python}
-(5 + 3) * 2
+print((5 + 3) * 2)
 ```
 
 ```{python}
-5 + (3 * 2)
+print(5 + (3 * 2))
 ```
 
 El orden de prioridad de ejecución para los operadores va a ser el mismo que en matemática.
@@ -576,7 +576,7 @@ Por ejemplo, si le pedimos al usuario que ingrese un número, el usuario puede i
 Por ejemplo:
 
 ```python
-edad = input("Indique su edad:")
+edad = input("Indique su edad: ")
 print("Su edad es:", edad_nueva)
 ```
 
@@ -595,7 +595,7 @@ El problema es que, si bien nuestro código anterior funciona, no podemos operar
 El siguiente código va a fallar:
 
 ```python
-edad = input("Indique su edad:")
+edad = input("Indique su edad: ")
 edad_nueva = edad + 1
 print("Edad siguiente:", edad_nueva)
 ```
@@ -617,13 +617,13 @@ Para poder operar con `edad` como si fuese un número, tenemos que transformarla
 Para castear un valor a un tipo de dato, usamos el nombre del tipo de dato, seguido de paréntesis y el valor que queremos castear.
 
 ```python
-int("25")
+print(int("25"))
 ```
 
 De esta forma, podemos modificar nuestro código anterior:
 
 ```python
-edad = int(input("Indique su edad:")) # Le agregamos int
+edad = int(input("Indique su edad: ")) # Le agregamos int
 edad_nueva = edad + 1
 print("Edad siguiente:", edad_nueva)
 ```
@@ -635,8 +635,8 @@ Y obtenemos un código que funciona correctamente.
 De esta forma, podemos castear a varios tipos de datos:
 
 ```python
-numero_entero = int(input("Ingrese un número"))
-punto_flotante = float(input("Ingrese un número"))
+numero_entero = int(input("Ingrese un número: "))
+punto_flotante = float(input("Ingrese un número: "))
 
 punto_flotante2 = float(numero_entero)
 
@@ -646,10 +646,10 @@ numero_en_str = str(numero_entero)
 Ejemplo:
 
 ```python
-nombre_menor = input('Ingresá el nombre de un conocido/a:')
-edad_menor = int(input(f'Ingresá la edad de { nombre_menor } '))
+nombre_menor = input('Ingresá el nombre de un conocido/a: ')
+edad_menor = int(input(f'Ingresá la edad de {nombre_menor}: '))
 nombre_mayor = input(f'Cómo se llama el hermano/a mayor de {nombre_menor}? ')
-diferencia = int(input(f'Cuántos años más grande es {nombre_mayor}?  '))
+diferencia = int(input(f'Cuántos años más grande es {nombre_mayor}? '))
 
 edad_mayor = edad_menor + diferencia
 
@@ -671,7 +671,6 @@ Te recomendamos que te animes a probar estas funciones, para ver qué hacen y te
 | `print()` | Imprime un mensaje o valor en la consola | `print("Hello, world!")` |
 | `input()` | Lee una entrada de texto desde el usuario | `name = input("Enter your name: ")` |
 | `abs()` | Devuelve el valor absoluto de un número | `abs(-5)` |
-| `round()` | Redondea un número al entero más cercano | `round(3.7)` |
 | `int()` | Convierte un valor en un entero | `x = int("5")` |
 | `float()` | Convierte un valor en un número de punto flotante | `y = float("3.14")` |
 | `str()` | Convierte un valor en una cadena de texto | `message = str(42)` |
@@ -679,10 +678,5 @@ Te recomendamos que te animes a probar estas funciones, para ver qué hacen y te
 | `len()` | Devuelve la longitud (número de elementos) de un objeto | `length = len("Hello")` |
 | `max()` | Devuelve el valor máximo entre varios elementos o una secuencia | `max(4, 9, 2)` |
 | `min()` | Devuelve el valor mínimo entre varios elementos o una secuencia | `min(4, 9, 2)` |
-| `pow()` | Calcula la potencia de un número | `result = pow(2, 3)` |
 | `range()` | Genera una secuencia de números | `numbers = range(1, 5)` |
-| `type()` | Devuelve el tipo de un objeto | `data_type = type("Hello")` |
-| `round()` | Redondea un número a un número de decimales específico | `rounded_num = round(3.14159, 2)` |
-| `isinstance()` | Verifica si un objeto es una instancia de una clase específica | `is_instance = isinstance(5, int)` |
 | `replace()` | Reemplaza todas las apariciones de un substring por otro | `text = "Hello, World!"`<br>`new_text = text.replace("Hello", "Hi")` |
-| `eval(<expr>)` | Evalúa una expresión | `eval("2 + 2")` |
