@@ -96,6 +96,7 @@ print(saludo[4])
 ```
 ```{error}
 IndexError: string index out of range
+(Error de índice: índice de cadena fuera de rango)
 ```
 
 Lo que nos indica el error es que el índice está fuera del rango de la cadena. Esto es porque el índice `4` no existe, ya que el último índice es `3`. El largo de la cadena es `4`, y el último índice disponible es `4-1=3`.
@@ -118,7 +119,7 @@ saludo = "Hola"
 print(saludo[-3:-1])
 ```
 
-Al usar índices negativos, es importante no salirse del rango de los índices permitidos.
+Al acceder a un único elemento, es importante no salirse del rango de los índices permitidos: `saludo[-5]` produce un error, porque `"Hola"` tiene sólo 4 caracteres. Los *slices*, en cambio, no producen error si nos salimos del rango: toman los elementos que existan. Por ejemplo, `saludo[-10:2]` devuelve `"Ho"`.
 :::
 
 #### Recorriendo Cadenas de Caracteres
@@ -162,6 +163,7 @@ saludo[0] = "h"
 
 ```error
 TypeError: 'str' object does not support item assignment
+(Error de tipo: el objeto 'str' no admite la asignación de elementos)
 ```
 
 Si queremos realizar una modificación sobre una cadena, lo que tenemos que hacer es crear una nueva cadena con la modificación que queremos:
@@ -313,6 +315,10 @@ print(lista)
 Al igual que antes, el método `pop()` devuelve el elemento que se eliminó de la lista. Si la lista está vacía, se produce un error.
 
 ### Referencias de Listas
+Cuando hacemos `b = a` con una lista, se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino otro nombre para la misma lista. Veamos qué pasa en dos casos.
+
+**Ejemplo 1: modificamos `a`.** Mientras `a` no sea asignada nuevamente, si `a` tiene modificaciones (como un `pop()`), `b` también las refleja:
+
 ```{python}
 a = [1,2,3,4]
 b = a
@@ -321,7 +327,15 @@ a.pop()
 print(b)
 ```
 
-Se dice que `b` es una referencia a `a`. Esto significa que `b` no es una copia de `a`, sino que es `a` misma. Por lo tanto, si modificamos `a`, también modificamos `b`.
+**Ejemplo 2: le asignamos otro valor a `a`.** Si `a` es asignada nuevamente, se pisa su valor y `b` no se actualiza: sigue teniendo la lista anterior.
+
+```{python}
+a = [1,2,3,4]
+b = a
+a = [9]
+
+print(b)
+```
 
 Una forma de crear una copia de una lista es usando el método `copy()`:
 
@@ -394,7 +408,24 @@ lista.sort(reverse=True)
 print(lista)
 ```
 
-Existe un método `reverse` (no disponible en todos los ambientes de codeo) que invierte la lista sin ordenarla. Una forma de reemplazarlo es usando *slices*, como ya vimos: `lista[::-1]`.
+Una forma de invertir una lista sin ordenarla es usando *slices*, como ya vimos: `lista[::-1]`, o el método `reverse`.
+
+Con *slices* obtenemos una lista nueva invertida, y la original no cambia:
+
+```{python}
+lista = [3, 1, 2]
+invertida = lista[::-1]
+print(invertida)
+print(lista)
+```
+
+El método `reverse` invierte la lista original y no devuelve nada:
+
+```{python}
+lista = [3, 1, 2]
+lista.reverse()
+print(lista)
+```
 
 :::{.callout-warning collapse="true"}
 ### ¡Cuidado con los Ordenamientos!
@@ -495,11 +526,13 @@ dia, mes = fecha
 Obtendremos:
 ```error
 ValueError: too many values to unpack
+(Error de valor: demasiados valores para desempaquetar)
 ```
 
 Y si hay más variables que elementos:
 ```error
 ValueError: not enough values to unpack
+(Error de valor: no hay suficientes valores para desempaquetar)
 ```
 :::
 
@@ -547,7 +580,7 @@ La sintaxis del método join es:
 <separador>.join(<lista>)
 ```
 
-El separador es el caracter que se va a usar para unir los elementos de la lista. En el ejemplo, el separador es un espacio `" "`, pero puede ser cualquier caracter. La lista contiene a las subcadenas que se van a unir.
+El separador es la cadena que se va a usar para unir los elementos de la lista. En el ejemplo, el separador es un espacio `" "`, pero puede ser cualquier cadena, incluso de varios caracteres, como `", "`. La lista contiene a las subcadenas que se van a unir.
 
 ## Operaciones de las Secuencias
 Tanto las cadenas como las listas son secuencias, y por lo tanto comparten una serie de operaciones que podemos realizar sobre ellas.
@@ -628,13 +661,18 @@ Un diccionario es una colección de pares clave-valor. Es una estructura de dato
 
 Las claves deben ser únicas, es decir, no puede haber dos claves iguales en un mismo diccionario. Los valores pueden repetirse. Si se asigna un valor a una clave ya existente, se reemplaza el valor anterior.
 
-Podemos acceder a un valor a través de su clave porque las claves son únicas, pero no a la inversa. Es decir, no podemos acceder a una clave a través de su valor, porque los valores pueden repetirse y podría haber varias claves asociadas al mismo valor.
+Podemos acceder a un valor a través de su clave porque las claves son únicas, pero no a la inversa. En general, no es correcto acceder a una clave a través de su valor, porque no hay forma directa ni eficiente de hacerlo. Además, los valores pueden repetirse y podría haber varias claves asociadas al mismo valor.
 
-Además, los diccionarios no tienen un orden interno particular. Se consideran entonces iguales dos diccionarios si tienen las mismas claves asociadas a los mismos valores, independientemente del orden en que se hayan agregado.
+Además, los diccionarios no tienen un orden interno particular dado por los datos, sino por el orden de inserción, por lo que no podemos asegurar que estén "ordenados" respecto de algo particular. Se consideran entonces iguales dos diccionarios si tienen las mismas claves asociadas a los mismos valores, independientemente del orden en que se hayan agregado.
 
 Al igual que las listas, los diccionarios son mutables. Esto significa que podemos modificar sus elementos una vez creados.
 
-- Cualquier valor de tipo inmutable puede ser `clave` de un diccionario: cadenas, enteros, booleanos.
+- De los tipos que vemos en la materia, pueden ser `clave` de un diccionario:
+  - las cadenas (`str`);
+  - los enteros (`int`);
+  - los números decimales (`float`);
+  - los booleanos (`bool`).
+- Las listas y los diccionarios no pueden ser clave, porque son mutables.
 - No hay restricciones para los `valores`, pueden ser de cualquier tipo: cadenas, enteros, listas, otros diccionarios, etc.
 
 ### Diccionarios en Python
@@ -696,7 +734,9 @@ print(materias["sábado"])
 Traceback (most recent call last):
 File "<stdin>", line 1, in <module>
 KeyError: 'sábado'
+(Error de clave: la clave 'sábado' no existe)
 ```
+
 :::
 
 \
@@ -731,7 +771,7 @@ for dia in materias:
     print(f"El {dia} tengo que cursar las materias {materias[dia]}")
 ```
 
-También podemos obtener las claves del diccionario como una lista usando el método `keys()`:
+También podemos obtener las claves del diccionario usando el método `keys()`. Este método devuelve un elemento *iterable*: a fines prácticos, lo podemos recorrer con un `for` como lo haríamos con cualquier lista, aunque no podemos acceder a sus elementos por índice. Lo mismo pasa con `values()` e `items()`, que vemos a continuación.
 
 ```{python}
 for dia in materias.keys():
@@ -749,7 +789,7 @@ for codigos in materias.values():
 Nótese que en este último ejemplo, no podemos obtener la clave a partir de los valores. Por eso no imprimimos los `días`.
 
 #### Por Clave-Valor
-Para iterar sobre los pares clave-valor de un diccionario, podemos usar el método `items()`, que nos devuelve los pares `(clave, valor)`: el primer elemento de cada par es una clave y el segundo, su valor asociado:
+Para iterar sobre los pares clave-valor de un diccionario, podemos usar el método `items()`, que nos devuelve un iterable de pares `(clave, valor)`: el primer elemento de cada par es una clave y el segundo, su valor asociado:
 
 ```{python}
 for par in materias.items():
@@ -766,7 +806,7 @@ for dia, codigos in materias.items():
 ```
 
 :::{.callout-note}
-Como los diccionarios no son secuencias, no tienen orden interno específico, por lo que no podemos obtener porciones de un diccionario usando *slices* o `[:]` como hacíamos con otras estructuras de datos.
+Como los diccionarios no son secuencias, no podemos acceder a sus elementos por posición, por lo que no podemos obtener porciones de un diccionario usando *slices* o `[:]` como hacíamos con otras estructuras de datos.
 :::
 
 :::{.callout-tip}
@@ -808,8 +848,8 @@ También se puede usar un diccionario para tener una agenda de contactos, donde 
 :::{.callout-note collapse="true"}
 ### Hashmaps: Dato interesante
 Los diccionarios de Python son implementados usando una estructura de datos llamada *hashmap*.\
-Para cada clave, se le calcula un valor numérico llamado *hash*, que es el que se usa para acceder al valor asociado a esa clave.\
-Cuando se recibe una clave, se le calcula su *hash* y se busca en el diccionario el valor asociado a ese *hash*.\
+Para cada clave, se le calcula un valor numérico llamado *hash*, que indica en qué lugar del diccionario se guarda su valor.\
+Cuando se recibe una clave, se le calcula su *hash* para saber dónde buscar, sin tener que recorrer todo el diccionario.\
 :::
 
 ### Operaciones de los Diccionarios
@@ -820,12 +860,12 @@ Cuando se recibe una clave, se le calcula su *hash* y se busca en el diccionario
 | `del d[k]` | Elimina la clave `k` y su valor asociado del diccionario `d` |
 | `k in d` | Devuelve `True` si la clave `k` se encuentra en el diccionario `d`, `False` en caso contrario |
 | `len(d)` | Devuelve la cantidad de pares clave-valor del diccionario `d` |
-| `d.keys()` | Devuelve una lista con las claves del diccionario `d` |
-| `d.values()` | Devuelve una lista con los valores del diccionario `d` |
-| `d.items()` | Devuelve los pares clave-valor del diccionario `d` |
+| `d.keys()` | Devuelve un iterable con las claves del diccionario `d` |
+| `d.values()` | Devuelve un iterable con los valores del diccionario `d` |
+| `d.items()` | Devuelve un iterable con los pares clave-valor del diccionario `d` |
 | `d.copy()` | Devuelve una copia del diccionario `d` |
 | `d.pop(k)` | Elimina la clave `k` y su valor asociado del diccionario `d`, y devuelve el valor asociado |
-| `d.get(k, v)` | Devuelve el valor asociado a la clave `k` si la clave existe, o el valor `v` en caso contrario |
+| `d.get(k, v)` | Devuelve el valor asociado a la clave `k` si la clave existe, o el valor `v` en caso contrario. Si no se lo aclara, `v` por defecto es `None` |
 
 :::{.callout-note}
 Existen más métodos de diccionarios, pero estos son los más utilizados y los que vamos a ver en la materia. Recomendamos que pruebes cada uno de ellos con los diccionarios que vimos en este capítulo.
@@ -849,7 +889,6 @@ Tenemos algunas operaciones que nos permiten ordenar un diccionario:
 
 | Operación | Descripción |
 |---|---|
-| `dict()` | Crea un diccionario vacío |
 | `sorted(d)` | Devuelve una lista ordenada con las claves del diccionario `d` |
 | `dict(sorted(d.items()))` | Devuelve un diccionario ordenado con las claves del diccionario `d` |
 
